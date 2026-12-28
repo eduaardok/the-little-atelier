@@ -33,7 +33,7 @@ export default function Home() {
   const all = inWeek.length + habits.length, pct = all ? Math.round(((doneWeek + kept) / all) * 100) : 0
   return <div className="page">
     <header className="hello">
-      <div><h1>{greet()}{profile?.display_name && <>, <em>{profile.display_name}</em></>}</h1><p className="muted">{fmtFull(now)}</p></div>
+      <div><h1><span className="nowrap">{greet()}{profile?.display_name && ","}</span>{profile?.display_name && <> <em>{profile.display_name}</em></>}</h1><p className="muted">{fmtFull(now)}</p></div>
       <blockquote><Bow size={34} /><p>{quoteFor(now)}</p></blockquote>
     </header>
 
