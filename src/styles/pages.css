@@ -128,4 +128,4 @@
 .block > * { flex: none; } .block b { overflow-wrap: anywhere; }
 .hello .nowrap { white-space: nowrap; }
 /* Dos clases a la misma hora: el nombre se resume en dos líneas y la hora siempre se lee. */
-.timetable .block b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; flex: none; overflow-wrap: normal; }
+.timetable .block b, .is-week .block b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; flex: none; overflow-wrap: normal; }
