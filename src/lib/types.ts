@@ -1,0 +1,73 @@
+export type Area = 'universidad' | 'personal'
+export type Priority = 'alta' | 'media' | 'baja'
+interface Base { id: string; created_at: string }
+
+export interface Profile {
+  id: string; display_name: string; currency: string; grade_scale: number; pass_mark: number
+  semester_name: string; semester_start: string | null; semester_end: string | null
+}
+export interface Subject extends Base {
+  name: string; code: string; teacher: string; room: string; color: string
+  credits: number | null; target_grade: number | null; description: string; archived: boolean
+}
+export interface ClassSlot extends Base { subject_id: string; weekday: number; start_time: string; end_time: string; room: string }
+export type ProjectStatus = 'idea' | 'proceso' | 'revision' | 'entregado'
+export interface Project extends Base {
+  subject_id: string; title: string; mode: 'individual' | 'grupal'; members: string; status: ProjectStatus
+  progress: number; due_date: string | null; presentation_date: string | null; description: string
+}
+export type TaskKind = 'tarea' | 'entrega' | 'exposicion' | 'examen'
+export interface Task extends Base {
+  title: string; notes: string; kind: TaskKind; area: Area; priority: Priority
+  due_date: string | null; due_time: string | null; remind_minutes: number | null
+  subject_id: string | null; project_id: string | null; done: boolean; done_at: string | null
+}
+export type EventKind = 'evento' | 'cita' | 'actividad' | 'clase' | 'fecha'
+export type Repeat = 'no' | 'diario' | 'semanal' | 'mensual' | 'anual'
+export interface CalEvent extends Base {
+  title: string; kind: EventKind; area: Area; date: string; start_time: string | null; end_time: string | null
+  location: string; notes: string; repeat: Repeat; repeat_until: string | null
+  remind_minutes: number | null; subject_id: string | null
+}
+export type FileKind = 'maqueta' | 'avance' | 'plano' | 'render' | 'documento' | 'material' | 'referencia'
+export interface FileRow extends Base {
+  subject_id: string; project_id: string | null; name: string; kind: FileKind; path: string | null
+  thumb_path: string | null; url: string | null; mime: string; size: number; width: number | null; height: number | null
+}
+export type GradeKind = 'trabajo' | 'taller' | 'proyecto' | 'examen' | 'otro'
+export interface GradeItem extends Base {
+  subject_id: string; name: string; kind: GradeKind; weight: number; score: number | null; max_score: number; date: string | null
+}
+export interface Habit extends Base { name: string; icon: string; days: number[]; archived: boolean }
+export interface HabitLog extends Base { habit_id: string; date: string }
+export type ActivityKind = 'ejercicio' | 'lectura' | 'estudio'
+export interface Activity extends Base { kind: ActivityKind; title: string; date: string; minutes: number; subject_id: string | null }
+export interface Step { id: string; text: string }
+export interface Routine extends Base { name: string; moment: 'manana' | 'tarde' | 'noche'; steps: Step[] }
+export interface RoutineLog extends Base { routine_id: string; date: string; done_steps: string[] }
+export interface Goal extends Base { title: string; period: 'semanal' | 'mensual'; period_start: string; target: number; progress: number; unit: string }
+export interface Saving extends Base { name: string; target: number; deadline: string | null }
+export type TxKind = 'ingreso' | 'gasto' | 'ahorro'
+export interface Transaction extends Base { kind: TxKind; amount: number; category: string; note: string; date: string; savings_id: string | null }
+export interface Budget extends Base { month: string; category: string; amount: number }
+export interface NoteItem { id: string; text: string; done: boolean }
+export type NoteKind = 'nota' | 'lista' | 'idea' | 'recordatorio'
+export interface Note extends Base {
+  title: string; body: string; kind: NoteKind; items: NoteItem[]; subject_id: string | null
+  pinned: boolean; remind_at: string | null; updated_at: string
+}
+export interface Board extends Base { name: string; description: string }
+export type PinCategory = 'arquitectura' | 'interiores' | 'decoracion' | 'moda' | 'belleza' | 'personal' | 'materiales'
+export interface Pin extends Base {
+  board_id: string | null; category: PinCategory; title: string; description: string; source_url: string
+  path: string; thumb_path: string | null; width: number | null; height: number | null
+}
+
+export interface Tables {
+  subjects: Subject; class_slots: ClassSlot; projects: Project; tasks: Task; events: CalEvent; files: FileRow
+  grade_items: GradeItem; habits: Habit; habit_logs: HabitLog; activities: Activity; routines: Routine
+  routine_logs: RoutineLog; goals: Goal; savings: Saving; transactions: Transaction; budgets: Budget
+  notes: Note; boards: Board; pins: Pin
+}
+export type TableName = keyof Tables
+export type Data = { [K in TableName]: Tables[K][] }
