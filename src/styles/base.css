@@ -34,7 +34,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
-html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--palo) transparent; accent-color: var(--wine); }
+html { scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; scrollbar-color: var(--palo) transparent; accent-color: var(--wine); }
 body {
   font: 400 15px/1.5 var(--text); color: var(--ink); background: var(--cream);
   -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; caret-color: var(--wine);
@@ -100,7 +100,7 @@ select.input {
 input[type='range'] { width: 100%; height: 28px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
-.seg { display: inline-flex; padding: 4px; gap: 2px; border-radius: 99px; background: var(--linen); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.seg { display: inline-flex; min-height: 43px; flex: none; padding: 4px; gap: 2px; border-radius: 99px; background: var(--linen); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .seg::-webkit-scrollbar { display: none; }
 .seg button { padding: 7px 15px; border-radius: 99px; white-space: nowrap; font-weight: 530; font-size: .9rem; color: var(--ink-2); transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease; }
 .seg button[aria-pressed='true'] { background: var(--sheet); color: var(--wine); box-shadow: 0 1px 3px rgb(75 16 34 / .14); }
@@ -113,7 +113,7 @@ input[type='range'] { width: 100%; height: 28px; }
 .tag.alta { background: var(--wine); color: #fff3ef; } .tag.media { background: var(--powder); color: var(--wine-deep); }
 .tag.late { background: #f8e3da; color: var(--alert); }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c, var(--palo)); flex: none; }
-.count { font-size: .8rem; font-weight: 600; color: var(--ink-2); }
+.count { font-family: var(--text); letter-spacing: 0; margin-left: 3px; font-size: .8rem; font-weight: 600; color: var(--ink-2); }
 
 /* Colores de materia */
 [data-c='vino'] { --c: #8e2f48; } [data-c='rosa'] { --c: #cf7f8f; } [data-c='cacao'] { --c: #7a5140; } [data-c='miel'] { --c: #bd8a45; }
