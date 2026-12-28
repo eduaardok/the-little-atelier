@@ -84,7 +84,15 @@ npm run dev
 | `npm run build` | Revisa tipos y genera `dist/`, lista para publicar |
 | `npm run db:start` | Levanta un Supabase local con Docker, para probar sin tocar los datos reales |
 
-### 3. Estrenarla
+### 3. Publicarla en Netlify
+
+1. En [Netlify](https://app.netlify.com), elige **Add new project → Import an existing project → GitHub** y selecciona este repositorio. La configuración ya está en [`netlify.toml`](netlify.toml).
+2. Agrega las variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY` (la clave `publishable`).
+3. Publica y copia la dirección en *Site URL* de Supabase.
+
+Desde entonces, cada cambio en `main` ejecuta las pruebas y se publica solo.
+
+### 4. Estrenarla
 
 Abre la página y crea la cuenta. **La primera cuenta es la dueña y después el registro se cierra solo**, así que conviene hacerlo apenas se publique.
 
