@@ -4,9 +4,10 @@
 
 # The Little Atelier
 
-**Un cuaderno digital para organizar la universidad, los proyectos y la vida personal.**
+**Un organizador personal para la universidad y la vida diaria.**
 
-Hecho para una estudiante de Arquitectura. Privado, en español, y pensado para computadora, tablet y celular.
+Calendario, tareas, materias, hábitos, dinero y notas en un solo lugar.
+En español, para computadora, tablet y celular.
 
 </div>
 
@@ -19,19 +20,37 @@ Hecho para una estudiante de Arquitectura. Privado, en español, y pensado para 
 | **Home** | Saludo, semana de un vistazo, pendientes, próximas entregas, avance y frase del día |
 | **My Planner** | Calendario por mes, semana y día, con repeticiones, recordatorios y arrastrar para mover |
 | **To-Do List** | Tareas por prioridad, área y materia: vencidas, de hoy, próximas y sin fecha |
-| **My University** | Un cuaderno por materia con horario, proyectos, archivos, apuntes y notas |
+| **My University** | Un libro por materia, con color y portada a elección: horario, proyectos, archivos, apuntes y notas |
 | **My Habits** | Hábitos, rutinas, objetivos y ejercicio, con un jardín que florece según la constancia |
 | **My Finances** | Ingresos, gastos, presupuesto por categoría, ahorros y dinero disponible |
 | **My Notes** | Notas, listas, ideas y avisos, con guardado mientras se escribe |
 | **Inspiration** | Galería tipo Pinterest con tableros y categorías |
 | **My Grades** | Promedios ponderados y la nota que falta para llegar a la meta |
+| **My Focus** | Temporizador de concentración y reloj a pantalla completa, con registro del tiempo de estudio |
 
 Todo está conectado: una tarea con fecha aparece en el calendario, en su materia y en Home.
 Además hay un buscador general (`Ctrl K`), guardado automático que también funciona sin conexión y se puede instalar como app.
 
-![Materias como cuadernos](docs/universidad.jpg)
+![Materias como libros](docs/universidad.jpg)
 
 ![Jardín de hábitos](docs/habitos.jpg)
+
+### Concentración
+
+Bloques de 25/5, 50/10 o a medida, con materia y tarea opcionales. Una flor se abre a medida que pasa el tiempo.
+Al terminar, los minutos se suman solos al registro de estudio. El bloque sigue corriendo aunque se cambie de sección o se cierre la página.
+
+![Modo concentración](docs/concentracion.jpg)
+
+También está en pequeño: como tarjeta en Home y como una ventanita que acompaña por las demás secciones. Se abre con el reloj de arena de la barra superior.
+
+![Temporizador pequeño sobre el calendario](docs/temporizador.jpg)
+
+### Personalización
+
+Tres temas de color (Vino, Palo rosa y Cacao), cuatro portadas para los libros, una frase propia y los bloques que se quieren ver en Home.
+
+![Home con el tema Palo rosa](docs/tema-palo-rosa.jpg)
 
 ### En el celular
 
@@ -46,14 +65,14 @@ Las capturas usan datos de ejemplo.
 
 - **Vite, React y TypeScript** para la interfaz, con CSS propio y [Motion](https://motion.dev) solo donde hace falta.
 - **Supabase** para el inicio de sesión, la base de datos (PostgreSQL) y los archivos privados.
-- **Vitest** para probar los cálculos de notas, dinero, hábitos y calendario.
+- **Vitest** para probar los cálculos de notas, dinero, hábitos, calendario y concentración.
 
 ```
 src/
   lib/      lógica: datos y cola de guardado, fechas, agenda, estadísticas, archivos
   ui/       piezas compartidas: formularios, menú, buscador, ilustraciones
   pages/    una por sección
-  styles/   base (colores y componentes), shell (menú y entrada), pages
+  styles/   base (colores, temas y componentes), shell (menú y entrada), pages, focus
 supabase/
   migrations/   esquema completo de la base de datos
 ```
@@ -63,7 +82,9 @@ supabase/
 ### 1. Base de datos
 
 1. Crea un proyecto en [Supabase](https://supabase.com), región **East US (North Virginia)**.
-2. En **SQL Editor**, pega y ejecuta [`supabase/migrations/20261228000000_atelier.sql`](supabase/migrations/20261228000000_atelier.sql). Se ejecuta una sola vez.
+2. En **SQL Editor**, pega y ejecuta en orden los archivos de [`supabase/migrations`](supabase/migrations), una sola vez cada uno:
+   1. [`20261228000000_atelier.sql`](supabase/migrations/20261228000000_atelier.sql): tablas, permisos y archivos.
+   2. [`20261229000000_personalizacion.sql`](supabase/migrations/20261229000000_personalizacion.sql): temas y portadas.
 3. En **Authentication → URL Configuration**, pon la dirección de la página publicada como *Site URL*.
 4. En **Authentication → Sign In / Providers → Email**, desactiva *Confirm email* para entrar apenas se crea la cuenta.
 
@@ -98,7 +119,7 @@ npm run dev
 
 3. Publica y copia la dirección `https://….pages.dev` en *Site URL* de Supabase.
 
-Desde entonces, cada cambio en `main` ejecuta las pruebas y se publica solo. La versión de Node está en [`.node-version`](.node-version) y las cabeceras de seguridad en [`public/_headers`](public/_headers).
+Desde entonces, cada cambio en `main` ejecuta las pruebas y se publica solo. Si una versión trae una migración nueva, ejecútala en Supabase **antes** de publicar. La versión de Node está en [`.node-version`](.node-version) y las cabeceras de seguridad en [`public/_headers`](public/_headers).
 
 ### 4. Estrenarla
 
@@ -112,6 +133,7 @@ Abre la página y crea la cuenta. **La primera cuenta es la dueña y después el
 
 ## Límites que conviene conocer
 
+- En iPhone, el temporizador no suena con la pantalla bloqueada. El tiempo sigue siendo correcto al volver.
 - Los recordatorios avisan mientras la página está abierta. Para recibirlos siempre, desde Ajustes se descarga la agenda (`.ics`) y se abre con el calendario del celular.
 - El plan gratuito de Supabase incluye 1 GB para archivos y pausa el proyecto tras cerca de una semana sin uso. Se reactiva desde su panel.
 - Las fotos se optimizan al subirlas para cuidar el espacio. Cada archivo puede pesar hasta 50 MB.
