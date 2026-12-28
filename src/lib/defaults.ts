@@ -5,7 +5,7 @@ export const emptyData = () => Object.fromEntries(TABLES.map((t) => [t, []])) as
 
 /** Valores iniciales: los mismos que pone la base de datos, para pintar al instante. */
 export const DEFAULTS: { [K in TableName]: object } = {
-  subjects: { code: '', teacher: '', room: '', color: 'vino', credits: null, target_grade: null, description: '', archived: false },
+  subjects: { code: '', teacher: '', room: '', color: 'vino', cover: 'lisa', credits: null, target_grade: null, description: '', archived: false },
   class_slots: { room: '' },
   projects: { mode: 'individual', members: '', status: 'idea', progress: 0, due_date: null, presentation_date: null, description: '' },
   tasks: { notes: '', kind: 'tarea', area: 'personal', priority: 'media', due_date: null, due_time: null, remind_minutes: null, subject_id: null, project_id: null, done: false, done_at: null },

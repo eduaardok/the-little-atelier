@@ -22,7 +22,7 @@ function Search() {
     const sub = new Map(data.subjects.map((s) => [s.id, s.name])), of = (id: string | null) => (id ? sub.get(id) : '') ?? ''
     const out: Hit[] = []
     const take = <T,>(group: string, rows: T[], ok: (r: T) => boolean, hit: (r: T) => Omit<Hit, 'group'>) => out.push(...rows.filter(ok).slice(-6).reverse().map((r) => ({ group, ...hit(r) })))
-    take('Materias', data.subjects, (s) => m(s.name, s.teacher, s.code, s.description), (s) => ({ key: s.id, title: s.name, detail: s.teacher, run: () => go(`/universidad/${s.id}`) }))
+    take('Materias', data.subjects, (s) => m(s.name, s.teacher, s.description), (s) => ({ key: s.id, title: s.name, detail: s.teacher, run: () => go(`/universidad/${s.id}`) }))
     take('Tareas', data.tasks, (t) => m(t.title, t.notes, of(t.subject_id)), (t) => ({ key: t.id, title: t.title, detail: t.done ? 'Hecha' : t.due_date ? fmtShort(t.due_date) : 'Sin fecha', run: () => openTask(t) }))
     take('Eventos', data.events, (t) => m(t.title, t.notes, t.location, of(t.subject_id)), (t) => ({ key: t.id, title: t.title, detail: fmtShort(t.date), run: () => openEvent(t) }))
     take('Proyectos', data.projects, (p) => m(p.title, p.description, p.members, of(p.subject_id)), (p) => ({ key: p.id, title: p.title, detail: of(p.subject_id), run: () => openProject(p) }))

@@ -5,9 +5,16 @@ interface Base { id: string; created_at: string }
 export interface Profile {
   id: string; display_name: string; currency: string; grade_scale: number; pass_mark: number
   semester_name: string; semester_start: string | null; semester_end: string | null
+  prefs?: Prefs
+}
+export type Cover = 'lisa' | 'lazo' | 'flores' | 'encaje'
+/** Gustos de la dueña. Todo es opcional: lo que falta usa el diseño original. */
+export interface Prefs {
+  theme?: string; quote?: string; hide?: string[]
+  focus?: { work: number; rest: number; custom?: boolean; mute?: boolean }
 }
 export interface Subject extends Base {
-  name: string; code: string; teacher: string; room: string; color: string
+  name: string; code: string; teacher: string; room: string; color: string; cover: Cover
   credits: number | null; target_grade: number | null; description: string; archived: boolean
 }
 export interface ClassSlot extends Base { subject_id: string; weekday: number; start_time: string; end_time: string; room: string }

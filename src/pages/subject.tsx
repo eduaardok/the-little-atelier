@@ -31,7 +31,7 @@ export default function SubjectPage() {
     <header className="subject-head" data-c={s.color}>
       <Link to="/universidad" className="row small"><ArrowLeftIcon size={16} />Mis materias</Link>
       <h1>{s.name}</h1>
-      <p>{[s.teacher, s.code, s.credits && `${dec(s.credits)} créditos`].filter(Boolean).join(' · ') || 'Añade docente, código y horario'}</p>
+      <p>{[s.teacher, s.credits && `${dec(s.credits)} créditos`].filter(Boolean).join(' · ') || 'Añade docente y horario'}</p>
       <button className="btn" onClick={() => openSubject(s, () => go('/universidad'))}><PencilSimpleIcon size={17} />Editar</button>
     </header>
     <Seg label="Contenido de la materia" value={tab} options={TABS} onChange={show} />

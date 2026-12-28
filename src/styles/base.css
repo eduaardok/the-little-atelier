@@ -1,4 +1,4 @@
-:root {
+:root, [data-theme='vino'] {
   /* Papel */
   --cream: #fbf6f0;
   --sheet: #fffdfa;
@@ -18,6 +18,11 @@
   --alert: #a33a1f;
   --ok: #5f6f4c;
 
+  /* Tapa: menú, barra inferior, entrada y monedero */
+  --cover: var(--wine); --cover-ink: #fdece6; --cover-ink-2: #f0d2cb;
+  --marker: linear-gradient(180deg, #f6dcd8 0%, #e9bfbd 42%, #dfadac 60%, #f0cfcc 100%); --marker-ink: #4b1022; --marker-flat: #edc2bf;
+  --satin: linear-gradient(180deg, #a14a60 0%, #7c2440 34%, #6a1b32 62%, #8a3049 100%);
+
   --display: 'Bodoni Moda Variable', 'Bodoni 72', Didot, serif;
   --text: 'Figtree Variable', system-ui, sans-serif;
   --script: 'Pinyon Script', cursive;
@@ -31,6 +36,20 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   color-scheme: light;
+}
+/* Temas. También se usan en las muestras de Personalizar. */
+[data-theme='rosa'] {
+  --cream: #fdf7f5; --sheet: #fffdfc; --linen: #f9ece9; --line: #f0dcd8; --blush: #fbebe9; --powder: #f2d3d1; --palo: #d59a9e;
+  --wine: #8e2f48; --wine-deep: #5d152b; --wine-soft: #b04a64;
+  --cover: #e8c3c1; --cover-ink: #4b1022; --cover-ink-2: #6a2438;
+  --marker: linear-gradient(180deg, #a54a61 0%, #903049 42%, #7e2740 60%, #9b3f57 100%); --marker-ink: #fff3ef; --marker-flat: #8e2f48;
+  --satin: linear-gradient(180deg, #c9788a 0%, #a8455e 34%, #963650 62%, #b85f74 100%);
+}
+[data-theme='cacao'] {
+  --cream: #faf5ee; --sheet: #fffdf9; --linen: #f2e8db; --line: #e6d8c8; --blush: #f5e9e0; --powder: #ead2c5; --palo: #c49a86;
+  --wine: #6b4034; --wine-deep: #3d241e; --wine-soft: #8f5a4b;
+  --cover: #4b302a; --cover-ink: #f9ebe2; --cover-ink-2: #e6cfc2;
+  --satin: linear-gradient(180deg, #a06f60 0%, #7a4c3f 34%, #6b4034 62%, #8f5e50 100%);
 }
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
@@ -116,8 +135,8 @@ input[type='range'] { width: 100%; height: 28px; }
 .count { font-family: var(--text); letter-spacing: 0; margin-left: 3px; font-size: .8rem; font-weight: 600; color: var(--ink-2); }
 
 /* Colores de materia */
-[data-c='vino'] { --c: #8e2f48; } [data-c='rosa'] { --c: #cf7f8f; } [data-c='cacao'] { --c: #7a5140; } [data-c='miel'] { --c: #bd8a45; }
-[data-c='salvia'] { --c: #7b8c69; } [data-c='ciruela'] { --c: #7d4e78; } [data-c='niebla'] { --c: #6e87a3; } [data-c='terracota'] { --c: #b8674c; }
+[data-c='vino'] { --c: #6f1d35; --t: #e8c5cc; } [data-c='ciruela'] { --c: #96354f; --t: #f0ccd4; } [data-c='terracota'] { --c: #b4404f; --t: #f6d0cf; } [data-c='miel'] { --c: #c4607f; --t: #f7d4df; }
+[data-c='rosa'] { --c: #d48e98; --t: #fae0e1; } [data-c='niebla'] { --c: #e3b4b6; --t: #fceeec; } [data-c='salvia'] { --c: #ab6c82; --t: #eedae1; } [data-c='cacao'] { --c: #85544d; --t: #ecdad3; }
 
 /* ── Casilla que se dibuja ── */
 .check { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--palo); display: grid; place-items: center; flex: none; position: relative; transition: background-color 180ms ease, border-color 180ms ease, transform 160ms var(--ease-out); }
@@ -129,7 +148,7 @@ input[type='range'] { width: 100%; height: 28px; }
 
 /* ── Cinta de progreso ── */
 .ribbon { height: 14px; background: var(--blush); position: relative; clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%); }
-.ribbon i { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%); background: linear-gradient(180deg, #a14a60 0%, #7c2440 34%, #6a1b32 62%, #8a3049 100%); transform-origin: left; transition: width 500ms var(--ease-out); right: auto; }
+.ribbon i { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%); background: var(--satin); transform-origin: left; transition: width 500ms var(--ease-out); right: auto; }
 .ribbon.over i { background: linear-gradient(180deg, #c05b3f, #a33a1f 60%, #b54d31); }
 
 .empty { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 28px 16px; color: var(--ink-2); }

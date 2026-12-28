@@ -7,6 +7,7 @@ import * as L from '../lib/labels'
 import { Field, Foot, Grow, LeafForm, Num, Seg, Select, SubjectSelect, useDraft } from './kit'
 import { closeLeaf, confirmLeaf, openLeaf } from './sheet'
 import { HabitIcon } from './icons'
+import { CoverArt } from './covers'
 import { downloadIcs } from '../lib/ics'
 import { deleteSubject } from '../lib/media'
 
@@ -103,9 +104,9 @@ function SubjectForm({ row, onGone }: { row: Subject | null; onGone?: () => void
     <div className="leaf-body">
       <Title value={d.name} onChange={(name) => set({ name })} placeholder="Nombre de la materia" />
       <div className="swatches" role="group" aria-label="Color">{L.COLORS.map(([k, t]) => <button type="button" key={k} data-c={k} aria-pressed={d.color === k} aria-label={t} title={t} onClick={() => set({ color: k })} />)}</div>
+      <div className="field"><span>Portada</span><div className="cover-pick" role="group" aria-label="Portada">{L.COVERS.map(([k, t]) => <button type="button" key={k} aria-pressed={(d.cover ?? 'lisa') === k} onClick={() => set({ cover: k })}><span className="mini-book" data-c={d.color}><CoverArt kind={k} /></span>{t}</button>)}</div></div>
+      <Field label="Docente"><input className="input" value={d.teacher ?? ''} onChange={(e) => set({ teacher: e.target.value })} /></Field>
       <div className="two">
-        <Field label="Docente"><input className="input" value={d.teacher ?? ''} onChange={(e) => set({ teacher: e.target.value })} /></Field>
-        <Field label="Código"><input className="input" value={d.code ?? ''} onChange={(e) => set({ code: e.target.value })} /></Field>
         <Field label="Créditos"><Num value={d.credits} onChange={(credits) => set({ credits })} /></Field>
         <Field label={`Meta de nota (sobre ${L.dec(scale)})`}><Num value={d.target_grade} onChange={(target_grade) => set({ target_grade })} /></Field>
       </div>

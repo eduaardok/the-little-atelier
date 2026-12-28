@@ -4,7 +4,9 @@ export const TASK_KIND = [['tarea', 'Tarea'], ['entrega', 'Entrega'], ['exposici
 export const EVENT_KIND = [['evento', 'Evento'], ['cita', 'Cita'], ['actividad', 'Actividad'], ['clase', 'Clase'], ['fecha', 'Fecha importante']] as const
 export const REPEAT = [['no', 'No se repite'], ['diario', 'Cada día'], ['semanal', 'Cada semana'], ['mensual', 'Cada mes'], ['anual', 'Cada año']] as const
 export const REMIND = [['', 'Sin recordatorio'], ['0', 'A la hora exacta'], ['10', '10 minutos antes'], ['30', '30 minutos antes'], ['60', '1 hora antes'], ['180', '3 horas antes'], ['1440', '1 día antes'], ['4320', '3 días antes'], ['10080', '1 semana antes']] as const
-export const COLORS = [['vino', 'Vino'], ['rosa', 'Rosa'], ['cacao', 'Cacao'], ['miel', 'Miel'], ['salvia', 'Salvia'], ['ciruela', 'Ciruela'], ['niebla', 'Niebla'], ['terracota', 'Terracota']] as const
+/** De la misma familia que la página. Los nombres internos vienen de la primera paleta y no se cambian: ya están guardados. */
+export const COLORS = [['vino', 'Vino'], ['ciruela', 'Borgoña'], ['terracota', 'Cereza'], ['miel', 'Frambuesa'], ['rosa', 'Palo rosa'], ['niebla', 'Rosa empolvado'], ['salvia', 'Malva'], ['cacao', 'Cacao rosado']] as const
+export const COVERS = [['lisa', 'Lisa'], ['lazo', 'Lazo'], ['flores', 'Flores'], ['encaje', 'Encaje']] as const
 export const STATUS = [['idea', 'Idea'], ['proceso', 'En proceso'], ['revision', 'En revisión'], ['entregado', 'Entregado']] as const
 export const FILE_KIND = [['maqueta', 'Maqueta'], ['avance', 'Avance'], ['plano', 'Plano'], ['render', 'Render'], ['documento', 'Documento'], ['material', 'Material de estudio'], ['referencia', 'Referencia']] as const
 export const FILE_KIND_PLURAL = { maqueta: 'Maquetas', avance: 'Avances', plano: 'Planos', render: 'Renders', documento: 'Documentos', material: 'Material de estudio', referencia: 'Referencias' } as const

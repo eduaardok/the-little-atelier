@@ -10,6 +10,7 @@ import { Card, openProject, openSubject } from '../ui/forms'
 import { openSettings } from '../ui/settings'
 import { Empty, PageHead, Ribbon } from '../ui/kit'
 import { useOpenEntry } from '../ui/entries'
+import { CoverArt } from '../ui/covers'
 import { useToday } from './home'
 
 export default function University() {
@@ -20,7 +21,7 @@ export default function University() {
   const projects = data.projects.filter((p) => p.status !== 'entregado' && live.some((s) => s.id === p.subject_id)).sort((a, b) => (a.due_date ?? '9').localeCompare(b.due_date ?? '9'))
   const books = (l: typeof live) => <ul className="books">{l.map((s) => {
     const g = gradeSummary(data.grade_items.filter((i) => i.subject_id === s.id), profile.grade_scale, null), n = next.find((e) => e.subjectId === s.id)
-    return <li key={s.id}><Link to={`/universidad/${s.id}`} className="book" data-c={s.color}><span className="book-label"><b>{s.name}</b>{s.teacher && <small>{s.teacher}</small>}</span></Link>
+    return <li key={s.id}><Link to={`/universidad/${s.id}`} className="book" data-c={s.color}><CoverArt kind={s.cover} /><span className="book-label"><b>{s.name}</b>{s.teacher && <small>{s.teacher}</small>}</span></Link>
       <p className="small"><span className="muted">{n ? `${n.title}, ${countdown(n.date).toLowerCase()}` : 'Sin entregas próximas'}</span>{g.average != null && <span className="num"> · Promedio {dec(g.average)}</span>}</p></li>
   })}</ul>
   return <div className="page">
