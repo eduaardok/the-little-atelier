@@ -36,7 +36,7 @@ const persist = () => { try { queue.length ? localStorage.setItem(queueKey(), JS
 function applyTo(data: Data, op: Op): Data {
   if (op.table === 'profiles') return data
   const rows = data[op.table] as unknown as Row[]
-  const next = { ...data } as Record<string, Row[]>
+  const next = { ...data } as unknown as Record<string, Row[]>
   if (op.kind === 'delete') {
     next[op.table] = rows.filter((r) => r.id !== op.id)
     for (const c of CASCADE[op.table] ?? []) {
@@ -152,7 +152,7 @@ if (typeof window !== 'undefined') {
     if (!uid) return
     if (document.visibilityState === 'hidden') { seen = Date.now(); void flush() }
     // Al volver tras un rato, trae lo que se haya cambiado en otro dispositivo.
-    else if (Date.now() - seen > 60_000 && state.phase === 'listo') void flush().then((ok) => ok && refresh()).catch(() => {})
+    else if (Date.now() - seen > 60_000 && state.phase === 'listo') void flush().then((ok) => (ok ? refresh() : undefined)).catch(() => {})
   })
 }
 

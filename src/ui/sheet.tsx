@@ -15,6 +15,7 @@ export function closeLeaf() {
   // El contenido sigue montado mientras la hoja sale.
   setTimeout(() => emit(leaves.filter((l) => l.id !== top.id)), 300)
 }
+export const clearLeaves = () => emit([])
 /** Evita perder un formulario nuevo a medio llenar por un toque fuera de la hoja. */
 export function lockLeaf(locked: boolean) {
   const top = leaves.findLast((l) => !l.closing)
