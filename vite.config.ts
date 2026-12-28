@@ -10,7 +10,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+      // Cloudflare entrega 404.html con código 404 y eso haría fallar la instalación sin conexión.
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], globIgnores: ['404.html'] },
       manifest: {
         name: 'The Little Atelier',
         short_name: 'Atelier',
