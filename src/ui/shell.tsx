@@ -12,6 +12,7 @@ import { openSettings } from './settings'
 import { openActivity, openEvent, openTask, openTx } from './forms'
 import { useOpenEntry } from './entries'
 import { Empty } from './kit'
+import { TimerButton, TimerFloat } from './timer'
 
 const SYNC = { guardado: ['Todo guardado', CloudCheckIcon], guardando: ['Guardando…', CloudArrowUpIcon], 'sin-conexion': ['Sin conexión: se guardará al volver', CloudSlashIcon] } as const
 function SyncMark() {
@@ -66,11 +67,12 @@ export function Shell({ children }: { children: ReactNode }) {
       <button className="side-me" onClick={openSettings}><GearSixIcon size={20} /><span className="clip">{name || 'Ajustes'}</span></button>
     </aside>
     <div className="content">
-      <div className="top"><NavLink to="/" className="top-logo" aria-label="Inicio"><Wordmark /></NavLink><span className="grow" /><SyncMark />
+      <div className="top"><NavLink to="/" className="top-logo" aria-label="Inicio"><Wordmark /></NavLink><span className="grow" /><SyncMark /><TimerButton />
         <button className="icon-btn only-small" aria-label="Buscar" onClick={openSearch}><MagnifyingGlassIcon /></button><Bell />
         <button className="btn main tight only-big" onClick={() => openLeaf('¿Qué quieres añadir?', <Create />)}><PlusIcon size={17} />Añadir</button></div>
       <main id="contenido" tabIndex={-1} style={{ outline: 'none' }}>{children}</main>
     </div>
+    <TimerFloat />
     <nav className="bottom" aria-label="Secciones principales">
       <NavLink to="/"><HouseLineIcon size={24} />Home</NavLink><NavLink to="/planner"><CalendarBlankIcon size={24} />Planner</NavLink>
       <button className="plus" aria-label="Añadir" onClick={() => openLeaf('¿Qué quieres añadir?', <Create />)}><PlusIcon size={24} /></button>

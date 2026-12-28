@@ -10,6 +10,10 @@ import { Empty, Ribbon } from '../ui/kit'
 import { byUrgency, EntryMark, TaskList, useEntryColor, useOpenEntry } from '../ui/entries'
 import { QuickTask } from '../ui/quick'
 import { NAV } from '../ui/nav'
+import { MiniTimer } from '../ui/timer'
+import { openStyle } from '../ui/style'
+import { usePrefs, type Block } from '../lib/prefs'
+import { PaletteIcon } from '@phosphor-icons/react'
 
 /** La fecha de hoy, que cambia sola si la página queda abierta toda la noche. */
 export function useToday() {
@@ -31,13 +35,14 @@ export default function Home() {
   const habits = data.habits.filter((h) => !h.archived && h.days.includes(weekday(now)))
   const kept = habits.filter((h) => data.habit_logs.some((l) => l.habit_id === h.id && l.date === now)).length
   const all = inWeek.length + habits.length, pct = all ? Math.round(((doneWeek + kept) / all) * 100) : 0
+  const prefs = usePrefs(), see = (b: Block) => !prefs.hide?.includes(b), side = see('temporizador') || see('avance') || see('proximas')
   return <div className="page">
     <header className="hello">
       <div><h1><span className="nowrap">{greet()}{profile?.display_name && ","}</span>{profile?.display_name && <> <em>{profile.display_name}</em></>}</h1><p className="muted">{fmtFull(now)}</p></div>
-      <blockquote><Bow size={34} /><p>{quoteFor(now)}</p></blockquote>
+      <blockquote><Bow size={34} /><p>{prefs.quote?.trim() || quoteFor(now)}</p></blockquote>
     </header>
 
-    <section className="week" aria-label="Tu semana">{range(monday, 7).map((d, i) => {
+    {see('semana') && <section className="week" aria-label="Tu semana">{range(monday, 7).map((d, i) => {
       const l = week.get(d) ?? []
       return <div key={d} className="week-day" data-today={d === now || undefined} data-past={d < now || undefined}>
         <button className="week-head" onClick={() => go(`/planner?ver=dia&d=${d}`)} aria-label={`Ver ${fmtFull(d)}`}><span>{DAYS_SHORT[i]}</span><b className="num">{Number(d.slice(8))}</b></button>
@@ -45,28 +50,30 @@ export default function Home() {
           {l.length > 3 && <li className="muted small">y {l.length - 3} más</li>}</ul>
         <span className="week-dots" aria-hidden>{l.slice(0, 4).map((e) => <i key={e.key} className="dot" data-c={color(e)} />)}</span>
       </div>
-    })}</section>
+    })}</section>}
 
-    <div className="home-grid">
-      <Card title="Pendientes" action={<Link className="btn tight" to="/tareas">Ver todas</Link>}>
+    {(see('pendientes') || side) && <div className="home-grid" data-one={!(see('pendientes') && side) || undefined}>
+      {see('pendientes') && <Card title="Pendientes" action={<Link className="btn tight" to="/tareas">Ver todas</Link>}>
         <QuickTask base={{ due_date: now }} placeholder="Añadir una tarea para hoy" />
         {pend.length ? <><TaskList tasks={pend.slice(0, 7)} compact />{pend.length > 7 && <p className="muted small" style={{ paddingTop: 10 }}>Y {pend.length - 7} más en tu lista.</p>}</>
           : <Empty title="Nada pendiente">{tasks.length ? 'Terminaste todo. Disfruta tu tiempo.' : 'Escribe tu primera tarea arriba y presiona Enter.'}</Empty>}
-      </Card>
-      <div className="stack" style={{ gap: 20, alignContent: 'start' }}>
-        <Card title="Tu avance">
+      </Card>}
+      {side && <div className="stack" style={{ gap: 20, alignContent: 'start' }}>
+        {see('temporizador') && <MiniTimer />}
+        {see('avance') && <Card title="Tu avance">
           <div className="advance"><Flower size={74} bloom={pct / 100} /><p><b>{pct}%</b> <span className="muted">{all ? 'de lo que planeaste, completado' : 'Aún no hay nada planeado esta semana'}</span></p></div>
           <dl className="meters">
             <div><dt>Tareas de esta semana</dt><dd className="num">{doneWeek} de {inWeek.length}</dd><Ribbon label="Tareas de esta semana" value={inWeek.length ? (doneWeek / inWeek.length) * 100 : 0} /></div>
             <div><dt>Hábitos de hoy</dt><dd className="num">{kept} de {habits.length}</dd><Ribbon label="Hábitos de hoy" value={habits.length ? (kept / habits.length) * 100 : 0} /></div>
           </dl>
-        </Card>
-        <Card title="Próximas entregas y eventos">
+        </Card>}
+        {see('proximas') && <Card title="Próximas entregas y eventos">
           {next.length ? <ul className="next">{next.map((e) => <li key={e.key}><button data-c={color(e)} onClick={() => open(e)}><span className="date"><b className="num">{Number(e.date.slice(8))}</b>{fmtShort(e.date).split(' ')[1]}</span><span className="grow"><span className="t">{e.title}</span><span className="muted small">{[countdown(e.date), e.start, e.detail].filter(Boolean).join(' · ')}</span></span></button></li>)}</ul>
             : <Empty title="Todo despejado">Aquí verás tus próximas entregas, exposiciones y citas.</Empty>}
-        </Card>
-      </div>
-    </div>
-    <nav className="shortcuts" aria-label="Accesos rápidos">{NAV.slice(1).map((n) => <Link key={n.to} to={n.to} className="btn"><n.icon size={19} />{n.name}</Link>)}</nav>
+        </Card>}
+      </div>}
+    </div>}
+    {see('accesos') && <nav className="shortcuts" aria-label="Accesos rápidos">{NAV.slice(1).map((n) => <Link key={n.to} to={n.to} className="btn"><n.icon size={19} />{n.name}</Link>)}</nav>}
+    <button className="btn quiet" style={{ justifySelf: 'center' }} onClick={openStyle}><PaletteIcon size={19} />Personalizar</button>
   </div>
 }

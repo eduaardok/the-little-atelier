@@ -1,15 +1,18 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { PaletteIcon } from '@phosphor-icons/react'
 import { supabase } from '../lib/supabase'
 import { flush, getState, pending, saveProfile, stop, useProfile } from '../lib/db'
 import { download, downloadIcs } from '../lib/ics'
 import { forgetUrls } from '../lib/media'
 import { today } from '../lib/dates'
+import { clearRun } from '../lib/focus'
 import { Field, Num } from './kit'
+import { openStyle } from './style'
 import { BusyButton, clearLeaves, closeLeaf, confirmLeaf, openLeaf } from './sheet'
 
 export async function signOut() {
-  const leave = async () => { clearLeaves(); stop(); forgetUrls(); await supabase.auth.signOut({ scope: 'local' }) }
+  const leave = async () => { clearLeaves(); clearRun(); stop(); forgetUrls(); await supabase.auth.signOut({ scope: 'local' }) }
   if (await flush()) return leave()
   confirmLeaf('Hay cambios sin guardar', `Sin conexión no pude guardar ${pending()} cambio(s). Quedarán en este dispositivo y se enviarán cuando vuelvas a entrar aquí.`, 'Salir igual', () => void leave())
 }
@@ -30,6 +33,7 @@ function Settings() {
   const [perm, setPerm] = useState(can ? Notification.permission : 'denied')
   if (!p) return null
   return <div className="leaf-body" style={{ gap: 22 }}>
+    <button className="btn" onClick={() => { closeLeaf(); openStyle() }}><PaletteIcon size={19} />Personalizar mi atelier</button>
     <div className="two">
       <Field label="Tu nombre"><input className="input" maxLength={60} value={p.display_name} onChange={(e) => saveProfile({ display_name: e.target.value })} /></Field>
       <Field label="Símbolo de moneda"><input className="input" maxLength={4} defaultValue={p.currency} onChange={(e) => e.target.value.trim() && saveProfile({ currency: e.target.value.trim() })} /></Field>

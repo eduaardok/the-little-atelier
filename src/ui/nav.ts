@@ -1,4 +1,4 @@
-import { HouseLineIcon, CalendarBlankIcon, CheckCircleIcon, CompassToolIcon, FlowerIcon, WalletIcon, NotePencilIcon, ImagesSquareIcon, ExamIcon } from '@phosphor-icons/react'
+import { HouseLineIcon, CalendarBlankIcon, CheckCircleIcon, CompassToolIcon, FlowerIcon, WalletIcon, NotePencilIcon, ImagesSquareIcon, ExamIcon, HourglassMediumIcon } from '@phosphor-icons/react'
 export const NAV = [
   { to: '/', name: 'Home', sub: 'Página principal', icon: HouseLineIcon },
   { to: '/planner', name: 'My Planner', sub: 'Agenda y calendario', icon: CalendarBlankIcon },
@@ -9,4 +9,5 @@ export const NAV = [
   { to: '/notas', name: 'My Notes', sub: 'Apuntes y notas', icon: NotePencilIcon },
   { to: '/inspiracion', name: 'Inspiration', sub: 'Galería de inspiración', icon: ImagesSquareIcon },
   { to: '/calificaciones', name: 'My Grades', sub: 'Calificaciones', icon: ExamIcon },
+  { to: '/concentracion', name: 'My Focus', sub: 'Modo concentración', icon: HourglassMediumIcon },
 ] as const
