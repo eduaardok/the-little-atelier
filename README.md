@@ -84,13 +84,21 @@ npm run dev
 | `npm run build` | Revisa tipos y genera `dist/`, lista para publicar |
 | `npm run db:start` | Levanta un Supabase local con Docker, para probar sin tocar los datos reales |
 
-### 3. Publicarla en Netlify
+### 3. Publicarla en Cloudflare Pages
 
-1. En [Netlify](https://app.netlify.com), elige **Add new project → Import an existing project → GitHub** y selecciona este repositorio. La configuración ya está en [`netlify.toml`](netlify.toml).
-2. Agrega las variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY` (la clave `publishable`).
-3. Publica y copia la dirección en *Site URL* de Supabase.
+1. En el panel de [Cloudflare](https://dash.cloudflare.com), crea un proyecto de **Pages** conectado a este repositorio, con la rama `main`.
+2. Usa estos valores:
 
-Desde entonces, cada cambio en `main` ejecuta las pruebas y se publica solo.
+   | Campo | Valor |
+   | --- | --- |
+   | Build command | `npm test && npm run build` |
+   | Build output directory | `dist` |
+   | `VITE_SUPABASE_URL` | la dirección del proyecto de Supabase |
+   | `VITE_SUPABASE_KEY` | la clave `publishable` |
+
+3. Publica y copia la dirección `https://….pages.dev` en *Site URL* de Supabase.
+
+Desde entonces, cada cambio en `main` ejecuta las pruebas y se publica solo. La versión de Node está en [`.node-version`](.node-version) y las cabeceras de seguridad en [`public/_headers`](public/_headers).
 
 ### 4. Estrenarla
 
