@@ -44,13 +44,13 @@ export function Grow(p: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return <textarea ref={ref} rows={1} {...p} style={{ ...p.style, resize: 'none', overflow: 'hidden' }} />
 }
 /** Campo numérico que acepta coma o punto y no estorba mientras se escribe. */
-export function Num({ value, onChange, label, placeholder, className = 'input num', auto }: { value: number | null | undefined; onChange: (n: number | null) => void; label?: string; placeholder?: string; className?: string; auto?: boolean }) {
+export function Num({ value, onChange, label, placeholder, className = 'input num', auto, max }: { value: number | null | undefined; onChange: (n: number | null) => void; label?: string; placeholder?: string; className?: string; auto?: boolean; max?: number }) {
   const show = (v: number | null | undefined) => (v == null ? '' : String(v).replace('.', ','))
   const read = (t: string) => { const x = t.trim().replace(',', '.'); return x === '' || !/^\d*\.?\d*$/.test(x) || x === '.' ? null : Math.round(Number(x) * 100) / 100 }
   const [text, setText] = useState(show(value))
   useEffect(() => { if (read(text) !== (value ?? null)) setText(show(value)) }, [value]) // eslint-disable-line
   return <input className={className} inputMode="decimal" aria-label={label} placeholder={placeholder} data-autofocus={auto || undefined} value={text}
-    onChange={(e) => { const t = e.target.value; if (!/^\d*[.,]?\d{0,2}$/.test(t)) return; setText(t); onChange(read(t)) }} />
+    onChange={(e) => { const t = e.target.value; if (!/^\d*[.,]?\d{0,2}$/.test(t) || (max != null && (read(t) ?? 0) > max)) return; setText(t); onChange(read(t)) }} />
 }
 
 /**

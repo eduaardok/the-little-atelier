@@ -1,4 +1,4 @@
-import type { Budget, GradeItem, Habit, HabitLog, Subject, Transaction } from './types'
+import type { Budget, GradeItem, Habit, HabitLog, Transaction } from './types'
 import { addDays, addMonths, localDate, range, startOfMonth, weekday } from './dates'
 
 const round = (n: number, d = 2) => Math.round((n + Number.EPSILON) * 10 ** d) / 10 ** d
@@ -33,15 +33,16 @@ export function gradeSummary(items: GradeItem[], scale: number, target: number |
       outcome = needed > scale + 1e-9 ? 'imposible' : 'posible'
     }
   }
-  return { average: average == null ? null : round(average), accumulated: round(accumulated), graded: round(graded), planned: round(planned), needed: needed == null ? null : round(needed), outcome }
+  return { average: average == null ? null : round(average), accumulated: round(accumulated), graded: round(graded), planned: round(planned), // Hacia arriba: redondear al más cercano podía prometer una nota que no alcanza.
+    needed: needed == null ? null : Math.ceil(needed * 100 - 1e-6) / 100, outcome }
 }
 /** Promedio general: por créditos si todas las materias con nota los tienen; si no, simple. */
-export function overall(subjects: Subject[], items: GradeItem[], scale: number): number | null {
-  const rows = subjects.map((s) => ({ c: s.credits, a: gradeSummary(items.filter((i) => i.subject_id === s.id), scale, null).average })).filter((r) => r.a != null) as { c: number | null; a: number }[]
+export function overallOf(list: { credits: number | null; average: number | null }[]): number | null {
+  const rows = list.filter((r) => r.average != null) as { credits: number | null; average: number }[]
   if (!rows.length) return null
-  const w = rows.every((r) => r.c && r.c > 0)
-  const total = rows.reduce((a, r) => a + (w ? r.c! : 1), 0)
-  return round(rows.reduce((a, r) => a + r.a * (w ? r.c! : 1), 0) / total)
+  const w = rows.every((r) => r.credits && r.credits > 0)
+  const total = rows.reduce((a, r) => a + (w ? r.credits! : 1), 0)
+  return round(rows.reduce((a, r) => a + r.average * (w ? r.credits! : 1), 0) / total)
 }
 
 // ───── Finanzas ─────

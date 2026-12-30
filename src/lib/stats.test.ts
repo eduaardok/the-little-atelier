@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { budgetOf, gradeSummary, habitStats, history, money, overall } from './stats'
+import { budgetOf, gradeSummary, habitStats, history, money } from './stats'
 import { columns, entriesBetween, occurrences, reminders } from './agenda'
 import { addMonths, monthGrid, startOfWeek, weekday } from './dates'
 import { emptyData } from './defaults'
@@ -28,12 +28,7 @@ describe('calificaciones', () => {
     expect(gradeSummary([g(50, null)], 10, null).average).toBeNull()
     expect(gradeSummary([g(0, 8), g(0, 6)], 10, null).average).toBe(7)
   })
-  it('promedio general por créditos', () => {
-    const s = [{ id: 'a', credits: 3 }, { id: 'b', credits: 1 }] as Subject[]
-    const i = [{ ...g(10, 10), subject_id: 'a' }, { ...g(10, 6), subject_id: 'b' }]
-    expect(overall(s, i, 10)).toBe(9)
-    expect(overall([s[0], { id: 'b', credits: null } as Subject], i, 10)).toBe(8)
-  })
+  it('redondea hacia arriba lo que falta', () => expect(gradeSummary([g(35, 7), g(35, 7.1), g(30, null)], 10, 7).needed).toBe(6.89))
 })
 describe('agenda', () => {
   it('repite cada semana y se detiene en su fecha final', () =>

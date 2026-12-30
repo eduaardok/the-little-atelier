@@ -12,11 +12,18 @@ export type Cover = 'lisa' | 'lazo' | 'flores' | 'encaje'
 export interface Prefs {
   theme?: string; quote?: string; hide?: string[]
   focus?: { work: number; rest: number; custom?: boolean; mute?: boolean }
+  /** Su cumpleaños. Sin año, `date` usa 2024 para que exista el 29 de febrero. */
+  birth?: { date: string; year: number | null } | null
 }
 export interface Subject extends Base {
   name: string; code: string; teacher: string; room: string; color: string; cover: Cover
   credits: number | null; target_grade: number | null; description: string; archived: boolean
+  grading?: Grading
 }
+/** Parte de un corte: `c1a` son los trabajos autónomos del primer corte. */
+export type Slot = `${'c1' | 'c2'}${'a' | 'p' | 'e'}`
+/** Notas escritas a mano. `acc` es la nota final actual: los puntos ya ganados entre los dos cortes. */
+export interface Grading { mode?: 'cortes' | 'libre'; scores?: Partial<Record<Slot | 'c1' | 'c2' | 'ex' | 'acc', number>> }
 export interface ClassSlot extends Base { subject_id: string; weekday: number; start_time: string; end_time: string; room: string }
 export type ProjectStatus = 'idea' | 'proceso' | 'revision' | 'entregado'
 export interface Project extends Base {
@@ -29,12 +36,12 @@ export interface Task extends Base {
   due_date: string | null; due_time: string | null; remind_minutes: number | null
   subject_id: string | null; project_id: string | null; done: boolean; done_at: string | null
 }
-export type EventKind = 'evento' | 'cita' | 'actividad' | 'clase' | 'fecha'
+export type EventKind = 'evento' | 'cita' | 'actividad' | 'clase' | 'fecha' | 'cumple'
 export type Repeat = 'no' | 'diario' | 'semanal' | 'mensual' | 'anual'
 export interface CalEvent extends Base {
   title: string; kind: EventKind; area: Area; date: string; start_time: string | null; end_time: string | null
   location: string; notes: string; repeat: Repeat; repeat_until: string | null
-  remind_minutes: number | null; subject_id: string | null
+  remind_minutes: number | null; subject_id: string | null; birth_year?: number | null
 }
 export type FileKind = 'maqueta' | 'avance' | 'plano' | 'render' | 'documento' | 'material' | 'referencia'
 export interface FileRow extends Base {
@@ -43,7 +50,7 @@ export interface FileRow extends Base {
 }
 export type GradeKind = 'trabajo' | 'taller' | 'proyecto' | 'examen' | 'otro'
 export interface GradeItem extends Base {
-  subject_id: string; name: string; kind: GradeKind; weight: number; score: number | null; max_score: number; date: string | null
+  subject_id: string; name: string; kind: GradeKind; weight: number; score: number | null; max_score: number; date: string | null; slot?: Slot | null
 }
 export interface Habit extends Base { name: string; icon: string; days: number[]; archived: boolean }
 export interface HabitLog extends Base { habit_id: string; date: string }

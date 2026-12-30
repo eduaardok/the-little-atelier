@@ -7,7 +7,7 @@ import type { FileKind, FileRow } from '../lib/types'
 import { countdown, DAYS, fmtShort, localDate } from '../lib/dates'
 import { dec, FILE_KIND, FILE_KIND_PLURAL, fileSize, label, STATUS } from '../lib/labels'
 import { erase, MAX_FILE, openFile, upload, useSigned } from '../lib/media'
-import { gradeSummary } from '../lib/stats'
+import { subjectGrade } from '../lib/grades'
 import { Card, openProject, openSubject, openTask } from '../ui/forms'
 import { Empty, Field, Foot, LeafForm, Ribbon, Seg, Select, useDraft } from '../ui/kit'
 import { BusyButton, closeLeaf, confirmLeaf, openLeaf } from '../ui/sheet'
@@ -25,7 +25,7 @@ export default function SubjectPage() {
   if (!s) return <div className="page"><Empty title="Esta materia ya no existe" action={<Link className="btn main" to="/universidad">Ver mis materias</Link>} /></div>
   const slots = data.class_slots.filter((c) => c.subject_id === id).sort((a, b) => a.weekday - b.weekday || a.start_time.localeCompare(b.start_time))
   const tasks = data.tasks.filter((t) => t.subject_id === id), projects = data.projects.filter((p) => p.subject_id === id), notes = data.notes.filter((n) => n.subject_id === id)
-  const g = gradeSummary(data.grade_items.filter((i) => i.subject_id === id), profile.grade_scale, s.target_grade)
+  const g = subjectGrade(s, data.grade_items.filter((i) => i.subject_id === id), profile.grade_scale, profile.pass_mark)
   const show = (ver: string) => setQ({ ver }, { replace: true })
   return <div className="page">
     <header className="subject-head" data-c={s.color}>

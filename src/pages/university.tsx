@@ -5,7 +5,7 @@ import { useData, useProfile } from '../lib/db'
 import { columns, entriesBetween } from '../lib/agenda'
 import { addDays, countdown, DAYS_SHORT, fmtShort, mins, weekday } from '../lib/dates'
 import { dec, label, STATUS } from '../lib/labels'
-import { gradeSummary } from '../lib/stats'
+import { subjectGrade } from '../lib/grades'
 import { Card, openProject, openSubject } from '../ui/forms'
 import { openSettings } from '../ui/settings'
 import { Empty, PageHead, Ribbon } from '../ui/kit'
@@ -20,7 +20,7 @@ export default function University() {
   const next = entriesBetween(data, profile, now, addDays(now, 60)).filter((e) => e.area === 'universidad' && !e.done && e.type !== 'clase')
   const projects = data.projects.filter((p) => p.status !== 'entregado' && live.some((s) => s.id === p.subject_id)).sort((a, b) => (a.due_date ?? '9').localeCompare(b.due_date ?? '9'))
   const books = (l: typeof live) => <ul className="books">{l.map((s) => {
-    const g = gradeSummary(data.grade_items.filter((i) => i.subject_id === s.id), profile.grade_scale, null), n = next.find((e) => e.subjectId === s.id)
+    const g = subjectGrade(s, data.grade_items.filter((i) => i.subject_id === s.id), profile.grade_scale, profile.pass_mark), n = next.find((e) => e.subjectId === s.id)
     return <li key={s.id}><Link to={`/universidad/${s.id}`} className="book" data-c={s.color}><CoverArt kind={s.cover} /><span className="book-label"><b>{s.name}</b>{s.teacher && <small>{s.teacher}</small>}</span></Link>
       <p className="small"><span className="muted">{n ? `${n.title}, ${countdown(n.date).toLowerCase()}` : 'Sin entregas próximas'}</span>{g.average != null && <span className="num"> · Promedio {dec(g.average)}</span>}</p></li>
   })}</ul>
