@@ -17,7 +17,7 @@ En español, para computadora, tablet y celular.
 
 | Sección | Para qué sirve |
 | --- | --- |
-| **Home** | Saludo, semana de un vistazo, pendientes, próximas entregas, avance y frase del día |
+| **Home** | Saludo, semana de un vistazo, cuenta regresiva de cumpleaños y fechas importantes, pendientes, próximas entregas, avance y frase del día |
 | **My Planner** | Calendario por mes, semana y día, con repeticiones, recordatorios y arrastrar para mover |
 | **To-Do List** | Tareas por prioridad, área y materia: vencidas, de hoy, próximas y sin fecha |
 | **My University** | Un libro por materia, con color y portada a elección: horario, proyectos, archivos, apuntes y notas |
@@ -25,7 +25,7 @@ En español, para computadora, tablet y celular.
 | **My Finances** | Ingresos, gastos, presupuesto por categoría, ahorros y dinero disponible |
 | **My Notes** | Notas, listas, ideas y avisos, con guardado mientras se escribe |
 | **Inspiration** | Galería tipo Pinterest con tableros y categorías |
-| **My Grades** | Promedios ponderados y la nota que falta para llegar a la meta |
+| **My Grades** | Notas por cortes, el mínimo que se necesita en el examen final y sugerencias para aprobar |
 | **My Focus** | Temporizador de concentración y reloj a pantalla completa, con registro del tiempo de estudio |
 
 Todo está conectado: una tarea con fecha aparece en el calendario, en su materia y en Home.
@@ -34,6 +34,23 @@ Además hay un buscador general (`Ctrl K`), guardado automático que también fu
 ![Materias como libros](docs/universidad.jpg)
 
 ![Jardín de hábitos](docs/habitos.jpg)
+
+### Cuánto necesito en el examen
+
+La calculadora sigue la forma de calificar de la UTEQ: 35% el primer corte, 35% el segundo y 30% el examen final.
+Se puede llenar con lo que se tenga a mano:
+
+- la **nota final actual**, es decir, los puntos acumulados entre los dos cortes (de 0 a 7);
+- la nota de **cada corte**, tal como sale en el SGA;
+- las **partes** de cada corte (trabajos autónomos 35%, prácticas experimentales 35% y evaluaciones 30%) o cada actividad con el peso que puso el docente.
+
+Siempre manda la nota más general que se haya escrito. El mínimo se redondea hacia arriba, para que nunca falte una centésima.
+Las materias que no usan cortes pueden seguir con la **tabla libre**.
+
+### Cumpleaños y fechas importantes
+
+Home muestra cuántos días faltan para la fecha más cercana y las dos siguientes. El año de nacimiento es opcional y sirve para mostrar la edad.
+El cumpleaños propio se guarda en Ajustes y ese día cambia el saludo.
 
 ### Concentración
 
@@ -85,6 +102,7 @@ supabase/
 2. En **SQL Editor**, pega y ejecuta en orden los archivos de [`supabase/migrations`](supabase/migrations), una sola vez cada uno:
    1. [`20261228000000_atelier.sql`](supabase/migrations/20261228000000_atelier.sql): tablas, permisos y archivos.
    2. [`20261229000000_personalizacion.sql`](supabase/migrations/20261229000000_personalizacion.sql): temas y portadas.
+   3. [`20261230000000_cortes_y_cumpleanos.sql`](supabase/migrations/20261230000000_cortes_y_cumpleanos.sql): notas por cortes y cumpleaños.
 3. En **Authentication → URL Configuration**, pon la dirección de la página publicada como *Site URL*.
 4. En **Authentication → Sign In / Providers → Email**, desactiva *Confirm email* para entrar apenas se crea la cuenta.
 
