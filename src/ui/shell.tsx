@@ -1,6 +1,6 @@
 import { useEffect, useMemo, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
-import { MagnifyingGlassIcon, BellIcon, GearSixIcon, PlusIcon, DotsThreeIcon, HouseLineIcon, CalendarBlankIcon, CheckCircleIcon, CloudSlashIcon, CloudCheckIcon, CloudArrowUpIcon, NotePencilIcon, WalletIcon, ImagesSquareIcon, CompassToolIcon, FlowerIcon } from '@phosphor-icons/react'
+import { MagnifyingGlassIcon, BellIcon, GearSixIcon, PlusIcon, DotsThreeIcon, HouseLineIcon, CalendarBlankIcon, CheckCircleIcon, CloudSlashIcon, CloudCheckIcon, CloudArrowUpIcon, NotePencilIcon, WalletIcon, ImagesSquareIcon, CompassToolIcon, FlowerIcon, CakeIcon } from '@phosphor-icons/react'
 import { add, useAtelier, useData, useProfile } from '../lib/db'
 import { entriesBetween } from '../lib/agenda'
 import { addDays, relative, today } from '../lib/dates'
@@ -9,7 +9,7 @@ import { NAV } from './nav'
 import { closeLeaf, openLeaf } from './sheet'
 import { openSearch } from './search'
 import { openSettings } from './settings'
-import { openActivity, openEvent, openTask, openTx } from './forms'
+import { openActivity, openBirthday, openEvent, openTask, openTx } from './forms'
 import { useOpenEntry } from './entries'
 import { Empty } from './kit'
 import { TimerButton, TimerFloat } from './timer'
@@ -40,7 +40,7 @@ function Bell() {
 function Create() {
   const go = useNavigate()
   const items = [
-    ['Tarea', CheckCircleIcon, () => openTask(null, {})], ['Evento o cita', CalendarBlankIcon, () => openEvent(null)], ['Gasto o ingreso', WalletIcon, () => openTx(null)],
+    ['Tarea', CheckCircleIcon, () => openTask(null, {})], ['Evento o cita', CalendarBlankIcon, () => openEvent(null)], ['Cumpleaños o fecha importante', CakeIcon, openBirthday], ['Gasto o ingreso', WalletIcon, () => openTx(null)],
     ['Nota', NotePencilIcon, () => go(`/notas?n=${add('notes', {}).id}`)], ['Imagen', ImagesSquareIcon, () => go('/inspiracion?nueva=1')], ['Movimiento o lectura', FlowerIcon, () => openActivity(null)],
     ['Archivo de una materia', CompassToolIcon, () => go('/universidad')],
   ] as const

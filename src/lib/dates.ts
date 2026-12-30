@@ -44,6 +44,7 @@ export const fmtFull = (s: string) => cap(_full(s))
 export const fmtMonth = (s: string) => cap(_month(s).replace(' de ', ' '))
 export const fmtShort = (s: string) => _short(s).replace('.', '')
 export const fmtMonthShort = (s: string) => cap(f({ month: 'short' })(s).replace('.', ''))
+export const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
 export const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 export const DAYS_SHORT = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
 export const DAYS_MIN = ['L', 'M', 'X', 'J', 'V', 'S', 'D']

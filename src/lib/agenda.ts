@@ -1,10 +1,11 @@
 import type { Area, CalEvent, Data, Profile } from './types'
 import { addDays, addMonths, at, daysBetween, weekday } from './dates'
+import { eventTitle, ownBirthday } from './special'
 
 export interface Entry {
   key: string; type: 'evento' | 'clase' | 'tarea' | 'proyecto'
   id: string; date: string; start: string | null; end: string | null
-  title: string; detail: string; area: Area; subjectId: string | null; done: boolean; remind: number | null
+  title: string; detail: string; area: Area; subjectId: string | null; done: boolean; remind: number | null; cake?: boolean
 }
 
 /** Fechas en que ocurre un evento dentro de [from, to], incluidas las repeticiones. */
@@ -29,10 +30,11 @@ export function entriesBetween(data: Data, profile: Profile | null, from: string
   const names = new Map(data.subjects.map((s) => [s.id, s.name]))
   const live = new Set(data.subjects.filter((s) => !s.archived).map((s) => s.id))
 
-  for (const e of data.events)
+  const own = ownBirthday(profile?.prefs?.birth)
+  for (const e of own ? [...data.events, own] : data.events)
     for (const date of occurrences(e, from, to))
       out.push({
-        key: `e:${e.id}:${date}`, type: 'evento', id: e.id, date, start: e.start_time, end: e.end_time, title: e.title,
+        key: `e:${e.id}:${date}`, type: 'evento', id: e.id, date, start: e.start_time, end: e.end_time, title: e === own ? e.title : eventTitle(e), cake: e.kind === 'cumple',
         detail: e.location, area: e.area, subjectId: e.subject_id, done: false, remind: e.remind_minutes,
       })
 

@@ -12,6 +12,8 @@ import { QuickTask } from '../ui/quick'
 import { NAV } from '../ui/nav'
 import { MiniTimer } from '../ui/timer'
 import { openStyle } from '../ui/style'
+import { DatesCard } from '../ui/dates'
+import { specialDates } from '../lib/special'
 import { usePrefs, type Block } from '../lib/prefs'
 import { PaletteIcon } from '@phosphor-icons/react'
 
@@ -29,17 +31,20 @@ export default function Home() {
   useEffect(() => { document.title = 'The Little Atelier' }, [])
   const monday = startOfWeek(now), week = byDate(entriesBetween(data, profile, monday, addDays(monday, 6)))
   const pend = tasks.filter((t) => !t.done).sort(byUrgency)
-  const next = entriesBetween(data, profile, now, addDays(now, 45)).filter((e) => !e.done && e.type !== 'clase').slice(0, 6)
+  const prefs = usePrefs(), see = (b: Block) => !prefs.hide?.includes(b), special = specialDates(data, prefs.birth, now), birthday = special.some((s) => s.own && s.days === 0)
+  // Lo que ya se ve en la cuenta regresiva no se repite en próximas.
+  const shown = new Set(see('fechas') ? special.slice(0, 3).map((s) => s.key) : [])
+  const next = entriesBetween(data, profile, now, addDays(now, 45)).filter((e) => !e.done && e.type !== 'clase' && !shown.has(e.key)).slice(0, 6)
   const inWeek = tasks.filter((t) => (t.due_date ? t.due_date >= monday && t.due_date <= addDays(monday, 6) : t.done && t.done_at && localDate(t.done_at) >= monday))
   const doneWeek = inWeek.filter((t) => t.done).length
   const habits = data.habits.filter((h) => !h.archived && h.days.includes(weekday(now)))
   const kept = habits.filter((h) => data.habit_logs.some((l) => l.habit_id === h.id && l.date === now)).length
   const all = inWeek.length + habits.length, pct = all ? Math.round(((doneWeek + kept) / all) * 100) : 0
-  const prefs = usePrefs(), see = (b: Block) => !prefs.hide?.includes(b), side = see('temporizador') || see('avance') || see('proximas')
+  const side = see('temporizador') || see('avance') || see('proximas')
   return <div className="page">
     <header className="hello">
-      <div><h1><span className="nowrap">{greet()}{profile?.display_name && ","}</span>{profile?.display_name && <> <em>{profile.display_name}</em></>}</h1><p className="muted">{fmtFull(now)}</p></div>
-      <blockquote><Bow size={34} /><p>{prefs.quote?.trim() || quoteFor(now)}</p></blockquote>
+      <div><h1><span className="nowrap">{birthday ? 'Feliz cumpleaños' : greet()}{profile?.display_name && ","}</span>{profile?.display_name && <> <em>{profile.display_name}</em></>}</h1><p className="muted">{fmtFull(now)}</p></div>
+      <blockquote><Bow size={34} /><p>{birthday ? 'Hoy florece un año nuevo, y es todo tuyo.' : prefs.quote?.trim() || quoteFor(now)}</p></blockquote>
     </header>
 
     {see('semana') && <section className="week" aria-label="Tu semana">{range(monday, 7).map((d, i) => {
@@ -51,6 +56,8 @@ export default function Home() {
         <span className="week-dots" aria-hidden>{l.slice(0, 4).map((e) => <i key={e.key} className="dot" data-c={color(e)} />)}</span>
       </div>
     })}</section>}
+
+    {see('fechas') && <DatesCard now={now} />}
 
     {(see('pendientes') || side) && <div className="home-grid" data-one={!(see('pendientes') && side) || undefined}>
       {see('pendientes') && <Card title="Pendientes" action={<Link className="btn tight" to="/tareas">Ver todas</Link>}>

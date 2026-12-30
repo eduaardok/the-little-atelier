@@ -2,13 +2,15 @@ import { useState, type ReactNode } from 'react'
 import { TrashIcon, PlusIcon, ArrowSquareOutIcon } from '@phosphor-icons/react'
 import { add, remove, removeWithUndo, update, useProfile, useTable } from '../lib/db'
 import type { Activity, CalEvent, ClassSlot, Goal, Habit, Project, Routine, Saving, Subject, Task, Transaction, TxKind } from '../lib/types'
-import { DAYS, DAYS_MIN, startOfMonth, startOfWeek, today } from '../lib/dates'
+import { DAYS, DAYS_MIN, daysInMonth, MONTHS, startOfMonth, startOfWeek, today } from '../lib/dates'
 import * as L from '../lib/labels'
 import { Field, Foot, Grow, LeafForm, Num, Seg, Select, SubjectSelect, useDraft } from './kit'
 import { closeLeaf, confirmLeaf, openLeaf } from './sheet'
 import { HabitIcon } from './icons'
 import { CoverArt } from './covers'
 import { downloadIcs } from '../lib/ics'
+import { NO_YEAR } from '../lib/special'
+import { occurrences } from '../lib/agenda'
 import { deleteSubject } from '../lib/media'
 
 const has = (s?: string | null) => Boolean(s?.trim())
@@ -53,16 +55,38 @@ export const openTask = (row: Task | null, init: Partial<Task> = {}) => openLeaf
 export const toggleTask = (t: Task, done: boolean) => update('tasks', t.id, { done, done_at: done ? new Date().toISOString() : null })
 
 // ───── Evento ─────
+/** Día y mes de un cumpleaños, con el año opcional. */
+export function BirthIn({ date, year, onChange }: { date: string; year: number | null; onChange: (date: string, year: number | null) => void }) {
+  const [text, setText] = useState(year ? String(year) : '')
+  const m = Number(date.slice(5, 7)), d = Number(date.slice(8, 10)), now = Number(today().slice(0, 4))
+  const put = (month: number, dd: number, y: number | null) => { const base = y ?? NO_YEAR; onChange(`${base}-${String(month).padStart(2, '0')}-${String(Math.min(dd, daysInMonth(base, month))).padStart(2, '0')}`, y) }
+  return <div className="birth">
+    <Field label="Día"><Select value={String(d)} options={Array.from({ length: daysInMonth(year ?? NO_YEAR, m) }, (_, i) => [String(i + 1), String(i + 1)] as const)} onChange={(v) => put(m, Number(v), year)} /></Field>
+    <Field label="Mes"><Select value={String(m)} options={MONTHS.map((x, i) => [String(i + 1), x] as const)} onChange={(v) => put(Number(v), d, year)} /></Field>
+    <Field label="Año (opcional)"><input className="input num" inputMode="numeric" maxLength={4} placeholder="Para la edad" value={text} onChange={(e) => { const t = e.target.value.replace(/\D/g, ''); setText(t); const y = Number(t); if (!t) put(m, d, null); else if (y >= 1900 && y <= now) put(m, d, y) }} /></Field>
+  </div>
+}
+/** Al cambiar de tipo, un cumpleaños se repite cada año y deja de tener hora; lo demás vuelve a una fecha normal. */
+const kindPatch = (kind: CalEvent['kind'], d: Partial<CalEvent>): Partial<CalEvent> => {
+  if (kind === d.kind) return {}
+  if (kind === 'cumple') return { kind, area: 'personal', subject_id: null, repeat: 'anual', repeat_until: null, start_time: null, end_time: null, birth_year: null, date: `${NO_YEAR}-${(d.date || today()).slice(5)}`, remind_minutes: d.remind_minutes ?? 1440 }
+  if (d.kind === 'cumple') return { kind, birth_year: null, repeat: kind === 'fecha' ? 'anual' : 'no', date: occurrences(d as CalEvent, today(), `${Number(today().slice(0, 4)) + 1}-12-31`)[0] ?? today() }
+  return { kind }
+}
 function EventForm({ row, init }: { row: CalEvent | null; init: Partial<CalEvent> }) {
   const okTime = (x: Partial<CalEvent>) => !x.end_time || (!!x.start_time && x.end_time > x.start_time)
   const { d, set, ok, isNew, create } = useDraft('events', row, { area: 'personal', kind: 'evento', date: today(), repeat: 'no', ...init }, (x) => has(x.title) && has(x.date) && okTime(x))
   return <LeafForm onEnter={() => (isNew ? create() : closeLeaf())}>
     <div className="leaf-body">
-      <Title value={d.title} onChange={(title) => set({ title })} placeholder="¿Qué vas a agendar?" />
+      <Title value={d.title} onChange={(title) => set({ title })} placeholder={d.kind === 'cumple' ? '¿De quién es el cumpleaños?' : '¿Qué vas a agendar?'} />
+      {d.kind === 'cumple' ? <>
+        <BirthIn key={d.kind} date={d.date!} year={d.birth_year ?? null} onChange={(date, birth_year) => set({ date, birth_year })} />
+        <div className="two"><Field label="Tipo"><Select value={d.kind} options={L.EVENT_KIND} onChange={(kind) => set(kindPatch(kind, d))} /></Field><Remind value={d.remind_minutes} onChange={(remind_minutes) => set({ remind_minutes })} /></div>
+      </> : <>
       <Seg full label="Área" value={d.area!} options={L.AREA} onChange={(area) => set(area === 'personal' ? { area, subject_id: null } : { area })} />
       <div className="two">
         <Field label="Fecha"><DateIn required value={d.date} onChange={(date) => set({ date: date ?? '' })} /></Field>
-        <Field label="Tipo"><Select value={d.kind!} options={L.EVENT_KIND} onChange={(kind) => set({ kind })} /></Field>
+        <Field label="Tipo"><Select value={d.kind!} options={L.EVENT_KIND} onChange={(kind) => set(kindPatch(kind, d))} /></Field>
         <Field label="Empieza"><TimeIn value={d.start_time} onChange={(start_time) => set(start_time ? { start_time } : { start_time, end_time: null })} /></Field>
         <Field label="Termina"><TimeIn value={d.end_time} onChange={(end_time) => set({ end_time })} /></Field>
       </div>
@@ -74,13 +98,16 @@ function EventForm({ row, init }: { row: CalEvent | null; init: Partial<CalEvent
         {d.area === 'universidad' && <Field label="Materia"><SubjectSelect value={d.subject_id ?? null} onChange={(subject_id) => set({ subject_id })} /></Field>}
       </div>
       <Field label="Lugar"><input className="input" value={d.location ?? ''} onChange={(e) => set({ location: e.target.value })} /></Field>
-      <Field label="Notas"><Grow className="input" value={d.notes ?? ''} onChange={(e) => set({ notes: e.target.value })} /></Field>
+      </>}
+      <Field label="Notas"><Grow className="input" value={d.notes ?? ''} onChange={(e) => set({ notes: e.target.value })} placeholder={d.kind === 'cumple' ? 'Ideas de regalo, planes…' : undefined} /></Field>
       {!isNew && ok && <button type="button" className="btn tight" style={{ justifySelf: 'start' }} onClick={() => downloadIcs([{ ...row!, ...d } as CalEvent], [])}><ArrowSquareOutIcon size={17} />Llevar al calendario del celular</button>}
     </div>
     <Foot {...{ isNew, ok, create }} label="Agendar" onDelete={() => { closeLeaf(); removeWithUndo('events', { ...row!, ...d } as CalEvent, row!.repeat === 'no' ? 'Evento eliminado' : 'Evento y repeticiones eliminados') }} />
   </LeafForm>
 }
-export const openEvent = (row: CalEvent | null, init: Partial<CalEvent> = {}) => openLeaf(row ? 'Evento' : 'Nuevo evento', <EventForm row={row} init={init} />)
+export const openEvent = (row: CalEvent | null, init: Partial<CalEvent> = {}) => openLeaf(row ? eventLeaf(row) : 'Nuevo evento', <EventForm row={row} init={init} />)
+const eventLeaf = (e: CalEvent) => (e.kind === 'cumple' ? 'Cumpleaños' : e.kind === 'fecha' ? 'Fecha importante' : 'Evento')
+export const openBirthday = () => openLeaf('Cumpleaños o fecha importante', <EventForm row={null} init={{ kind: 'cumple', repeat: 'anual', date: `${NO_YEAR}-${today().slice(5)}`, remind_minutes: 1440 }} />)
 
 // ───── Materia ─────
 function SubjectForm({ row, onGone }: { row: Subject | null; onGone?: () => void }) {

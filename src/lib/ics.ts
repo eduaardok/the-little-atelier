@@ -1,5 +1,6 @@
 import type { CalEvent, Task } from './types'
 import { addDays } from './dates'
+import { eventTitle } from './special'
 
 const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
 const day = (d: string) => d.replace(/-/g, '')
@@ -23,7 +24,7 @@ export function toIcs(events: CalEvent[], tasks: Task[]) {
     if (remind != null) { const m = remind - (s ? 0 : 540); lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(title)}`, `TRIGGER:${m >= 0 ? '-' : ''}PT${Math.abs(m)}M`, 'END:VALARM') }
     lines.push('END:VEVENT')
   }
-  for (const e of events) one(e.id, e.title, e.date, e.start_time, e.end_time, e.remind_minutes, [
+  for (const e of events) one(e.id, eventTitle(e), e.date, e.start_time, e.end_time, e.remind_minutes, [
     ...(e.location ? [`LOCATION:${esc(e.location)}`] : []), ...(e.notes ? [`DESCRIPTION:${esc(e.notes)}`] : []),
     ...(e.repeat !== 'no' ? [`RRULE:FREQ=${FREQ[e.repeat]}${e.repeat_until ? `;UNTIL=${day(e.repeat_until)}${e.start_time ? 'T235959' : ''}` : ''}`] : [])])
   for (const t of tasks) if (t.due_date && !t.done) one(t.id, t.title, t.due_date, t.due_time, null, t.remind_minutes, t.notes ? [`DESCRIPTION:${esc(t.notes)}`] : [])

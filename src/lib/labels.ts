@@ -1,7 +1,7 @@
 export const PRIORITY = [['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja']] as const
 export const AREA = [['universidad', 'Universidad'], ['personal', 'Personal']] as const
 export const TASK_KIND = [['tarea', 'Tarea'], ['entrega', 'Entrega'], ['exposicion', 'Exposición'], ['examen', 'Examen']] as const
-export const EVENT_KIND = [['evento', 'Evento'], ['cita', 'Cita'], ['actividad', 'Actividad'], ['clase', 'Clase'], ['fecha', 'Fecha importante']] as const
+export const EVENT_KIND = [['evento', 'Evento'], ['cita', 'Cita'], ['actividad', 'Actividad'], ['clase', 'Clase'], ['fecha', 'Fecha importante'], ['cumple', 'Cumpleaños']] as const
 export const REPEAT = [['no', 'No se repite'], ['diario', 'Cada día'], ['semanal', 'Cada semana'], ['mensual', 'Cada mes'], ['anual', 'Cada año']] as const
 export const REMIND = [['', 'Sin recordatorio'], ['0', 'A la hora exacta'], ['10', '10 minutos antes'], ['30', '30 minutos antes'], ['60', '1 hora antes'], ['180', '3 horas antes'], ['1440', '1 día antes'], ['4320', '3 días antes'], ['10080', '1 semana antes']] as const
 /** De la misma familia que la página. Los nombres internos vienen de la primera paleta y no se cambian: ya están guardados. */

@@ -8,6 +8,9 @@ import { forgetUrls } from '../lib/media'
 import { today } from '../lib/dates'
 import { clearRun } from '../lib/focus'
 import { Field, Num } from './kit'
+import { BirthIn } from './forms'
+import { NO_YEAR } from '../lib/special'
+import { savePrefs, usePrefs } from '../lib/prefs'
 import { openStyle } from './style'
 import { BusyButton, clearLeaves, closeLeaf, confirmLeaf, openLeaf } from './sheet'
 
@@ -28,7 +31,7 @@ export function PasswordForm({ onDone }: { onDone?: () => void }) {
   </div>
 }
 function Settings() {
-  const p = useProfile()
+  const p = useProfile(), birth = usePrefs().birth
   const can = 'Notification' in window
   const [perm, setPerm] = useState(can ? Notification.permission : 'denied')
   if (!p) return null
@@ -37,6 +40,11 @@ function Settings() {
     <div className="two">
       <Field label="Tu nombre"><input className="input" maxLength={60} value={p.display_name} onChange={(e) => saveProfile({ display_name: e.target.value })} /></Field>
       <Field label="Símbolo de moneda"><input className="input" maxLength={4} defaultValue={p.currency} onChange={(e) => e.target.value.trim() && saveProfile({ currency: e.target.value.trim() })} /></Field>
+    </div>
+    <div className="stack"><h3>Tu cumpleaños</h3>
+      {birth ? <><BirthIn date={birth.date} year={birth.year} onChange={(date, year) => savePrefs({ birth: { date, year } })} />
+        <button className="btn quiet tight" style={{ justifySelf: 'start' }} onClick={() => savePrefs({ birth: null })}>Quitar</button></>
+        : <button className="btn" style={{ justifySelf: 'start' }} onClick={() => savePrefs({ birth: { date: `${NO_YEAR}-${today().slice(5)}`, year: null } })}>Añadir mi cumpleaños</button>}
     </div>
     <div className="stack"><h3>Semestre</h3>
       <Field label="Nombre"><input className="input" placeholder="Quinto semestre" value={p.semester_name} onChange={(e) => saveProfile({ semester_name: e.target.value })} /></Field>

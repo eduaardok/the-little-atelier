@@ -3,7 +3,7 @@ import { getState, saveProfile, useProfile } from './db'
 import type { Prefs } from './types'
 
 export const THEMES = [['vino', 'Vino'], ['rosa', 'Palo rosa'], ['cacao', 'Cacao']] as const
-export const BLOCKS = [['semana', 'Mi semana'], ['pendientes', 'Pendientes'], ['temporizador', 'Temporizador'], ['avance', 'Tu avance'], ['proximas', 'Próximas entregas y eventos'], ['accesos', 'Accesos rápidos']] as const
+export const BLOCKS = [['semana', 'Mi semana'], ['fechas', 'Cumpleaños y fechas importantes'], ['pendientes', 'Pendientes'], ['temporizador', 'Temporizador'], ['avance', 'Tu avance'], ['proximas', 'Próximas entregas y eventos'], ['accesos', 'Accesos rápidos']] as const
 export type Theme = (typeof THEMES)[number][0]
 export type Block = (typeof BLOCKS)[number][0]
 

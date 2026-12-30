@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
-import { CheckCircleIcon, CircleIcon, CompassToolIcon, ChalkboardTeacherIcon, UsersThreeIcon } from '@phosphor-icons/react'
+import { CheckCircleIcon, CircleIcon, CompassToolIcon, ChalkboardTeacherIcon, UsersThreeIcon, CakeIcon } from '@phosphor-icons/react'
 import { getState, useTable } from '../lib/db'
 import type { Entry } from '../lib/agenda'
 import type { Task } from '../lib/types'
 import { relative, today } from '../lib/dates'
 import { label, TASK_KIND } from '../lib/labels'
+import { isOwn } from '../lib/special'
+import { openSettings } from './settings'
 import { Check, SubjectTag } from './kit'
 import { openEvent, openProject, openTask, toggleTask } from './forms'
 
@@ -16,7 +18,7 @@ export function useOpenEntry() {
     const d = getState().data
     if (e.type === 'clase') return void go(`/universidad/${e.id}`)
     if (e.type === 'tarea') { const t = d.tasks.find((x) => x.id === e.id); if (t) openTask(t) }
-    if (e.type === 'evento') { const t = d.events.find((x) => x.id === e.id); if (t) openEvent(t) }
+    if (e.type === 'evento') { if (isOwn(e.id)) return openSettings(); const t = d.events.find((x) => x.id === e.id); if (t) openEvent(t) }
     if (e.type === 'proyecto') { const t = d.projects.find((x) => x.id === e.id); if (t) openProject(t) }
   }
 }
@@ -25,7 +27,7 @@ export function useEntryColor() {
   return (e: Entry) => s.find((x) => x.id === e.subjectId)?.color ?? (e.area === 'universidad' ? 'vino' : 'rosa')
 }
 export const EntryMark = ({ e, size = 15 }: { e: Entry; size?: number }) =>
-  e.type === 'tarea' ? (e.done ? <CheckCircleIcon size={size} weight="fill" /> : <CircleIcon size={size} weight="regular" />) : e.type === 'clase' ? <ChalkboardTeacherIcon size={size} weight="regular" /> : e.type === 'proyecto' ? (e.key[0] === 'x' ? <UsersThreeIcon size={size} weight="regular" /> : <CompassToolIcon size={size} weight="regular" />) : <i className="dot" />
+  e.type === 'tarea' ? (e.done ? <CheckCircleIcon size={size} weight="fill" /> : <CircleIcon size={size} weight="regular" />) : e.type === 'clase' ? <ChalkboardTeacherIcon size={size} weight="regular" /> : e.type === 'proyecto' ? (e.key[0] === 'x' ? <UsersThreeIcon size={size} weight="regular" /> : <CompassToolIcon size={size} weight="regular" />) : e.cake ? <CakeIcon size={size} weight="regular" /> : <i className="dot" />
 
 export function EntryLine({ e }: { e: Entry }) {
   const open = useOpenEntry(), color = useEntryColor()
