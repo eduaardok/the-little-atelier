@@ -24,8 +24,9 @@ export const REST = { '25': 5, '50': 10 } as const
 export function MiniTimer({ children }: { children?: ReactNode }) {
   const r = useRun(), now = useNow(r?.status === 'corriendo'), prefs = usePrefs(), { subjects } = useData(), go = useNavigate()
   const saved = prefs.focus ?? { work: 25, rest: 5 }, f = saved.work >= 1 && saved.work <= 180 && saved.rest >= 1 && saved.rest <= 60 ? saved : { ...saved, work: 25, rest: 5, custom: false }
-  const key = f.custom ? 'otro' : f.work === 50 ? '50' : '25', work = r?.kind === 'foco'
-  const options = [['25', '25 min'], ['50', '50 min'], ...(f.custom ? [['otro', `${f.work} min`] as const] : [])] as readonly (readonly ['25' | '50' | 'otro', string])[]
+  // A medida solo se muestra aparte si su duración no es una de las fijas.
+  const own = f.custom && f.work !== 25 && f.work !== 50, key = own ? 'otro' : f.work === 50 ? '50' : '25', work = r?.kind === 'foco'
+  const options = [['25', '25 min'], ['50', '50 min'], ...(own ? [['otro', `${f.work} min`] as const] : [])] as readonly (readonly ['25' | '50' | 'otro', string])[]
   const about = r && ([r.title, subjects.find((s) => s.id === r.subject_id)?.name].find(Boolean) ?? 'Un bloque a la vez.')
   return <section className="mini-timer" data-end={r?.status === 'fin' || undefined} aria-label="Temporizador">
     <Bloom value={!r ? 0 : r.kind === 'descanso' ? 1 : 1 - leftOf(r, now) / r.total} />

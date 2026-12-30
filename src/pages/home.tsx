@@ -40,7 +40,7 @@ export default function Home() {
   const habits = data.habits.filter((h) => !h.archived && h.days.includes(weekday(now)))
   const kept = habits.filter((h) => data.habit_logs.some((l) => l.habit_id === h.id && l.date === now)).length
   const all = inWeek.length + habits.length, pct = all ? Math.round(((doneWeek + kept) / all) * 100) : 0
-  const side = see('temporizador') || see('avance') || see('proximas')
+  const side = see('temporizador') || see('fechas') || see('avance') || see('proximas')
   return <div className="page">
     <header className="hello">
       <div><h1><span className="nowrap">{birthday ? 'Feliz cumpleaños' : greet()}{profile?.display_name && ","}</span>{profile?.display_name && <> <em>{profile.display_name}</em></>}</h1><p className="muted">{fmtFull(now)}</p></div>
@@ -57,8 +57,6 @@ export default function Home() {
       </div>
     })}</section>}
 
-    {see('fechas') && <DatesCard now={now} />}
-
     {(see('pendientes') || side) && <div className="home-grid" data-one={!(see('pendientes') && side) || undefined}>
       {see('pendientes') && <Card title="Pendientes" action={<Link className="btn tight" to="/tareas">Ver todas</Link>}>
         <QuickTask base={{ due_date: now }} placeholder="Añadir una tarea para hoy" />
@@ -67,6 +65,7 @@ export default function Home() {
       </Card>}
       {side && <div className="stack" style={{ gap: 20, alignContent: 'start' }}>
         {see('temporizador') && <MiniTimer />}
+        {see('fechas') && <DatesCard now={now} />}
         {see('avance') && <Card title="Tu avance">
           <div className="advance"><Flower size={74} bloom={pct / 100} /><p><b>{pct}%</b> <span className="muted">{all ? 'de lo que planeaste, completado' : 'Aún no hay nada planeado esta semana'}</span></p></div>
           <dl className="meters">
