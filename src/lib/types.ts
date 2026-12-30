@@ -10,7 +10,7 @@ export interface Profile {
 export type Cover = 'lisa' | 'lazo' | 'flores' | 'encaje'
 /** Gustos de la dueña. Todo es opcional: lo que falta usa el diseño original. */
 export interface Prefs {
-  theme?: string; quote?: string; hide?: string[]
+  theme?: string; glass?: string; quote?: string; hide?: string[]
   focus?: { work: number; rest: number; custom?: boolean; mute?: boolean }
   /** Su cumpleaños. Sin año, `date` usa 2024 para que exista el 29 de febrero. */
   birth?: { date: string; year: number | null } | null

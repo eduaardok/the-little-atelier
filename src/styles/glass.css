@@ -1,0 +1,43 @@
+/* ── Vidrio ──
+   Se elige en Personalizar. data-glass: 'no' = sólido, 'medio' = solo lo que flota, 'alto' = también las tarjetas.
+   Los textos secundarios se oscurecen para conservar el contraste. */
+:root { --glass-line: rgb(255 255 255 / .66); --glass-dim: brightness(.55); --glass-rose: color-mix(in srgb, #d9607c 70%, var(--palo)); }
+:root[data-theme='rosa'] { --glass-dim: brightness(1.4); }
+/* Manchas de color para que haya algo que ver a través. Capa fija y no background-attachment: el iPhone no lo respeta. */
+:root:is([data-glass='medio'], [data-glass='alto']) body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
+  radial-gradient(44rem 34rem at 96% 4%, color-mix(in srgb, var(--palo) 28%, transparent), transparent 70%),
+  radial-gradient(38rem 32rem at 30% 46%, color-mix(in srgb, var(--powder) 60%, transparent), transparent 70%),
+  radial-gradient(46rem 36rem at 88% 98%, color-mix(in srgb, var(--wine-soft) 16%, transparent), transparent 70%); }
+:root[data-glass='alto'] body::before { background:
+  radial-gradient(40rem 30rem at 98% 2%, color-mix(in srgb, var(--glass-rose) 46%, transparent), transparent 72%),
+  radial-gradient(36rem 30rem at 26% 40%, color-mix(in srgb, var(--palo) 52%, transparent), transparent 72%),
+  radial-gradient(34rem 26rem at 66% 66%, color-mix(in srgb, #f0c79a 40%, transparent), transparent 72%),
+  radial-gradient(46rem 36rem at 92% 104%, color-mix(in srgb, var(--wine-soft) 32%, transparent), transparent 72%); }
+:root:is([data-glass='medio'], [data-glass='alto']) :is(.page, .top) { --ink-2: #5a413a; }
+:root[data-glass='alto'] .page { --alert: #7a2813; }
+
+/* Ventanas y buscador */
+:root:is([data-glass='medio'], [data-glass='alto']) dialog.leaf { --ink-2: #4c332d; --alert: #702412; --line: rgb(75 16 34 / .16); background: color-mix(in srgb, var(--sheet) 72%, transparent); backdrop-filter: blur(30px) saturate(1.3) brightness(1.1); border: 1px solid var(--glass-line); box-shadow: var(--shadow-2), inset 0 1px 0 rgb(255 255 255 / .9); }
+:root:is([data-glass='medio'], [data-glass='alto']) dialog.leaf::backdrop { background: rgb(75 16 34 / .22); }
+:root:is([data-glass='medio'], [data-glass='alto']) dialog.leaf :is(.input:not(.title), .search-in) { background-color: rgb(255 255 255 / .66); border-color: rgb(255 255 255 / .85); }
+:root:is([data-glass='medio'], [data-glass='alto']) dialog.leaf :is(.input, .search-in input)::placeholder { color: #5f463f; }
+:root:is([data-glass='medio'], [data-glass='alto']) dialog.leaf .input:focus { border-color: var(--palo); }
+:root:is([data-glass='medio'], [data-glass='alto']) dialog.leaf .hit[data-sel] { background: rgb(255 255 255 / .55); }
+/* Temporizador flotante y barra del celular: lo de atrás se oscurece (o aclara, en Palo rosa) para que el texto resalte */
+:root:is([data-glass='medio'], [data-glass='alto']) :is(.mini-float .mini-timer, .bottom) { --cover-ink-2: var(--cover-ink); background: color-mix(in srgb, var(--cover) 60%, transparent); backdrop-filter: blur(20px) saturate(1.5) var(--glass-dim); }
+:root:is([data-glass='medio'], [data-glass='alto']) .mini-float .mini-timer { box-shadow: var(--shadow-2), inset 0 0 0 1px color-mix(in srgb, var(--cover-ink) 34%, transparent), inset 0 1px 0 color-mix(in srgb, var(--cover-ink) 55%, transparent); }
+:root:is([data-glass='medio'], [data-glass='alto']) .bottom::before { height: 8px; background: radial-gradient(circle at 9px 9px, color-mix(in srgb, var(--cover) 80%, transparent) 8.4px, transparent 9px) 0 0 / 18px 9px repeat-x; }
+
+/* Tarjetas translúcidas, sin desenfoque para que el celular siga fluido */
+:root[data-glass='alto'] :is(.panel, .week) { background: color-mix(in srgb, var(--sheet) 66%, transparent); border: 1px solid var(--glass-line); box-shadow: var(--shadow-1), inset 0 1px 0 rgb(255 255 255 / .9); }
+:root[data-glass='alto'] .week-day[data-past] { background: rgb(255 255 255 / .22); } :root[data-glass='alto'] .week-day[data-today] { background: color-mix(in srgb, var(--powder) 62%, transparent); }
+:root[data-glass='alto'] .tasks > li { background: transparent; } :root[data-glass='alto'] .panel .quick { background: rgb(255 255 255 / .5); }
+:root[data-glass='alto'] .term { background: rgb(255 255 255 / .42); }
+
+/* Sin soporte, o si el dispositivo pide menos transparencia: superficies sólidas */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-glass] dialog.leaf { background: var(--sheet); } :root[data-glass] :is(.mini-float .mini-timer, .bottom) { background-color: var(--cover); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-glass] :is(dialog.leaf, .mini-float .mini-timer, .bottom) { backdrop-filter: none; } :root[data-glass] :is(dialog.leaf, .panel, .week) { background: var(--sheet); } :root[data-glass] :is(.mini-float .mini-timer, .bottom) { background: var(--cover); }
+}

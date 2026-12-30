@@ -9,6 +9,7 @@ import './styles/base.css'
 import './styles/shell.css'
 import './styles/pages.css'
 import './styles/focus.css'
+import './styles/glass.css'
 import { App } from './App'
 import { paintSaved } from './lib/prefs'
 

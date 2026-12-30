@@ -49,7 +49,7 @@ Las materias que no usan cortes pueden seguir con la **tabla libre**.
 
 ### Cumpleaños y fechas importantes
 
-Home muestra cuántos días faltan para la fecha más cercana y las dos siguientes. El año de nacimiento es opcional y sirve para mostrar la edad.
+Una tarjeta pequeña de Home muestra cuántos días faltan para las tres fechas más cercanas. El año de nacimiento es opcional y sirve para mostrar la edad.
 El cumpleaños propio se guarda en Ajustes y ese día cambia el saludo.
 
 ### Concentración
@@ -66,6 +66,9 @@ También está en pequeño: como tarjeta en Home y como una ventanita que acompa
 ### Personalización
 
 Tres temas de color (Vino, Palo rosa y Cacao), cuatro portadas para los libros, una frase propia y los bloques que se quieren ver en Home.
+
+El **efecto vidrio** se elige en tres niveles: Sólido, Vidrio (ventanas, buscador, temporizador y barra del celular) y Más vidrio (también las tarjetas).
+Si el dispositivo pide menos transparencia, todo se ve sólido.
 
 ![Home con el tema Palo rosa](docs/tema-palo-rosa.jpg)
 
