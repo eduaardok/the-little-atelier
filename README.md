@@ -25,7 +25,7 @@ En español, para computadora, tablet y celular.
 | **My Finances** | Ingresos, gastos, presupuesto por categoría, ahorros y dinero disponible |
 | **My Notes** | Notas, listas, ideas y avisos estilo cuaderno: resaltador, imágenes con marco, papeles, bordes, encabezados y dibujos de fondo, con guardado mientras se escribe. Se ordenan por materia, con carpetas y subcarpetas |
 | **Inspiration** | Galería tipo Pinterest con tableros y categorías |
-| **My Grades** | Notas por cortes, el mínimo que se necesita en el examen final y sugerencias para aprobar |
+| **My Grades** | Notas por cortes con ponderaciones propias, el mínimo que se necesita en el examen final, pronóstico y sugerencias |
 | **My Focus** | Temporizador de concentración y reloj a pantalla completa, con registro del tiempo de estudio |
 
 Todo está conectado: una tarea con fecha aparece en el calendario, en su materia y en Home.
@@ -43,6 +43,12 @@ Se puede llenar con lo que se tenga a mano:
 - la **nota final actual**, es decir, los puntos acumulados entre los dos cortes (de 0 a 7);
 - la nota de **cada corte**, tal como sale en el SGA;
 - las **partes** de cada corte (trabajos autónomos 35%, prácticas experimentales 35% y evaluaciones 30%) o cada actividad con el peso que puso el docente.
+
+Cada parte se puede dividir en **grupos con su porcentaje**, como los reparte cada docente: por ejemplo, exposiciones 29% y práctica experimental 71%. Las notas de un grupo se promedian entre sí, y los grupos se copian de un corte a otro.
+Lo que todavía no tiene nota queda como pendiente, no como cero. Al cerrar, el corte se redondea a un decimal, igual que en el SGA.
+
+El **pronóstico** calcula cómo terminaría la materia si todo sigue igual, y también con un punto menos o un punto más. Cada cosa que falta se estima con las notas más parecidas que ya existen: el mismo grupo, la misma parte o el promedio.
+Las **sugerencias** dicen cuánto hace falta para cerrar el corte, qué es lo que más pesa y qué conviene reforzar.
 
 Siempre manda la nota más general que se haya escrito. El mínimo se redondea hacia arriba, para que nunca falte una centésima.
 Si con el examen no se llega a 7, aparece una línea discreta para el **supletorio**, que no se menciona en ningún otro lugar. Reemplaza a la nota del examen, y la nota final no pasa de 7.
@@ -117,7 +123,8 @@ supabase/
    3. [`20261230000000_cortes_y_cumpleanos.sql`](supabase/migrations/20261230000000_cortes_y_cumpleanos.sql): notas por cortes y cumpleaños.
    4. [`20261231000000_notas_cuaderno.sql`](supabase/migrations/20261231000000_notas_cuaderno.sql): decoración, resaltado e imágenes en las notas.
    5. [`20261231120000_carpetas_notas.sql`](supabase/migrations/20261231120000_carpetas_notas.sql): carpetas y subcarpetas de las notas.
-   6. [`20261231130000_the_study.sql`](supabase/migrations/20261231130000_the_study.sql): invitación para la segunda cuenta y tablas de The Study. Solo hace falta si se va a usar esa app.
+   6. [`20261231125000_ponderaciones.sql`](supabase/migrations/20261231125000_ponderaciones.sql): grupos con su peso en las calificaciones.
+   7. [`20261231130000_the_study.sql`](supabase/migrations/20261231130000_the_study.sql): invitación para la segunda cuenta y tablas de The Study. Solo hace falta si se va a usar esa app.
 3. En **Authentication → URL Configuration**, pon la dirección de la página publicada como *Site URL*.
 4. En **Authentication → Sign In / Providers → Email**, desactiva *Confirm email* para entrar apenas se crea la cuenta.
 
@@ -162,7 +169,7 @@ Abre la página y crea la cuenta. **La primera cuenta es la dueña y después el
 
 ### 5. Publicar The Study (opcional)
 
-1. Ejecuta en Supabase la migración 6.
+1. Ejecuta en Supabase la migración 7.
 2. En Cloudflare, crea **otro** proyecto de Pages con este mismo repositorio y las mismas variables. Cambia solo estos valores:
 
    | Campo | Valor |

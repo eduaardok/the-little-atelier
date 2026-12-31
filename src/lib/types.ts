@@ -26,8 +26,10 @@ export interface Subject extends Base {
 }
 /** Parte de un corte: `c1a` son los trabajos autónomos del primer corte. */
 export type Slot = `${'c1' | 'c2'}${'a' | 'p' | 'e'}`
+/** Grupo de actividades dentro de una parte del corte, con el peso que puso el docente. */
+export interface GradeGroup { id: string; name: string; weight: number }
 /** Notas escritas a mano. `acc` es la nota final actual: los puntos ya ganados entre los dos cortes. */
-export interface Grading { mode?: 'cortes' | 'libre'; scores?: Partial<Record<Slot | 'c1' | 'c2' | 'ex' | 'su' | 'acc', number>> }
+export interface Grading { mode?: 'cortes' | 'libre'; scores?: Partial<Record<Slot | 'c1' | 'c2' | 'ex' | 'su' | 'acc', number>>; groups?: Partial<Record<Slot, GradeGroup[]>> }
 export interface ClassSlot extends Base { subject_id: string; weekday: number; start_time: string; end_time: string; room: string }
 export type ProjectStatus = 'idea' | 'proceso' | 'revision' | 'entregado'
 export interface Project extends Base {
@@ -54,7 +56,7 @@ export interface FileRow extends Base {
 }
 export type GradeKind = 'trabajo' | 'taller' | 'proyecto' | 'examen' | 'otro'
 export interface GradeItem extends Base {
-  subject_id: string; name: string; kind: GradeKind; weight: number; score: number | null; max_score: number; date: string | null; slot?: Slot | null
+  subject_id: string; name: string; kind: GradeKind; weight: number; score: number | null; max_score: number; date: string | null; slot?: Slot | null; group_id?: string | null
 }
 export interface Habit extends Base { name: string; icon: string; days: number[]; archived: boolean }
 export interface HabitLog extends Base { habit_id: string; date: string }
