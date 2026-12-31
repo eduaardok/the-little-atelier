@@ -1,6 +1,6 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react'
 import type { ImageBlock, Mark, NoteBlock, TextBlock } from '../lib/types'
-import { images, isImage, isPen, paint, tidy, type Pen, type Spot } from '../lib/notedoc'
+import { images, isImage, isPen, paint, sameDoc, tidy, type Pen, type Spot } from '../lib/notedoc'
 import { signed } from '../lib/media'
 
 const ROW = 32
@@ -72,7 +72,7 @@ function near(all: Word[], x: number, y: number) {
 export function NoteText(props: Props) {
   const { doc, pen, picked, font, api } = props
   const root = useRef<HTMLDivElement>(null), ghost = useRef<HTMLDivElement>(null), live = useRef(props); live.current = props
-  const shown = useRef<NoteBlock[] | null>(null), figs = useRef(new Map<string, HTMLElement>()), pics = useRef(new Map<string, ImageBlock>()), last = useRef<number | null>(null)
+  const shown = useRef<NoteBlock[] | null>(null), figs = useRef(new Map<string, HTMLElement>()), pics = useRef(new Map<string, ImageBlock>()), last = useRef<number | null>(null), head = useRef<HTMLElement | null>(null)
 
   const figure = (b: ImageBlock) => {
     let f = figs.current.get(b.id)
@@ -95,7 +95,7 @@ export function NoteText(props: Props) {
   // Solo vuelve a dibujar cuando el cambio no salió de lo que se está escribiendo.
   useLayoutEffect(() => {
     pics.current = new Map([...pics.current, ...images(doc).map((b) => [b.id, b] as const)])
-    if (shown.current !== doc && JSON.stringify(shown.current) !== JSON.stringify(doc)) draw(doc)
+    if (!shown.current || !sameDoc(shown.current, doc)) draw(doc)
     shown.current = doc
   }, [doc]) // eslint-disable-line
   useLayoutEffect(() => { figs.current.forEach((f, id) => f.toggleAttribute('data-on', id === picked)) }, [picked, doc])
@@ -108,7 +108,9 @@ export function NoteText(props: Props) {
   }, [])
 
   const typed = () => {
-    const r = root.current!, d = read(r, pics.current)
+    const r = root.current!
+    if (head.current) { const next = blockOf(r, getSelection()?.anchorNode ?? null); if (next && next !== head.current && !next.textContent) delete next.dataset.k; head.current = null }
+    const d = read(r, pics.current)
     // Al pegar varias líneas o borrar todo, el navegador deja la página a su manera: se rehace y el cursor vuelve a su lugar.
     if (r.childNodes.length !== d.length || Array.from(r.childNodes).some((n) => !/^(P|FIGURE)$/.test(n.nodeName))) {
       const s = getSelection(); let to: Spot | null = null
@@ -124,6 +126,21 @@ export function NoteText(props: Props) {
     kind: (k) => { const r = root.current!, el = r.children[last.current ?? r.children.length - 1]; if (!(el instanceof HTMLElement) || el.tagName !== 'P') return; if (el.dataset.k === k) delete el.dataset.k; else el.dataset.k = k; typed() },
     at: () => last.current,
   }))
+
+  // Se escucha el aviso del navegador y no la tecla: los teclados de celular no siempre dicen cuál se tocó.
+  useEffect(() => {
+    const r = root.current!
+    const before = (e: InputEvent) => {
+      if (e.inputType.startsWith('format')) return e.preventDefault()
+      if (e.inputType !== 'insertParagraph') return
+      // Enter en una viñeta vacía termina la lista; después de un subtítulo sigue texto normal.
+      const s = getSelection(), b = s && blockOf(r, s.anchorNode)
+      if (b?.dataset.k && !b.textContent) { e.preventDefault(); delete b.dataset.k; typed() }
+      else head.current = b?.dataset.k === 'h' ? b : null
+    }
+    r.addEventListener('beforeinput', before)
+    return () => r.removeEventListener('beforeinput', before)
+  }, []) // eslint-disable-line
 
   // Mover la esquina de una imagen, o pasar el dedo sobre las palabras con el resaltador.
   useEffect(() => {
@@ -163,18 +180,9 @@ export function NoteText(props: Props) {
 
   return <div className="nb-textbox"><div ref={root} className="nb-text" data-bf={font} data-pen={pen ?? undefined} contentEditable={!pen} suppressContentEditableWarning role="textbox" aria-multiline aria-label="Contenido" data-hint="Escribe aquí…"
     onInput={typed}
-    onBeforeInput={(e) => {
-      const v = e.nativeEvent as InputEvent
-      if (v.inputType?.startsWith('format')) e.preventDefault()
-    }}
     onKeyDown={(e) => {
       const f = (e.target as HTMLElement).closest('figure')
-      if (f) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); live.current.onPick(f.dataset.id!) } return }
-      if (e.key !== 'Enter' || e.shiftKey) return
-      // Enter en una viñeta vacía termina la lista; después de un subtítulo sigue texto normal.
-      const s = getSelection(), b = s && blockOf(root.current!, s.anchorNode)
-      if (b?.dataset.k && !b.textContent) { e.preventDefault(); delete b.dataset.k; typed() }
-      else if (b?.dataset.k === 'h') requestAnimationFrame(() => { const x = getSelection(), next = x && blockOf(root.current!, x.anchorNode); if (next && next !== b && !next.textContent && next.dataset.k) { delete next.dataset.k; typed() } })
+      if (f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); live.current.onPick(f.dataset.id!) }
     }}
     onPaste={(e) => { e.preventDefault(); e.stopPropagation(); const f = Array.from(e.clipboardData.files).filter((x) => x.type.startsWith('image/')); if (f.length) return props.onFiles(f); document.execCommand('insertText', false, e.clipboardData.getData('text/plain').replace(/\r/g, '')) }}
     onClick={(e) => { if (!pen) props.onPick((e.target as HTMLElement).closest('figure')?.dataset.id ?? null) }} />

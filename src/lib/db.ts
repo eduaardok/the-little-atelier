@@ -93,7 +93,7 @@ export function flush(): Promise<boolean> {
         await refresh().catch(() => {})
         continue
       }
-      queue.shift(); persist()
+      queue.shift(); persist(); sent++
     }
     set({ sync: 'guardado' })
     return true
@@ -116,12 +116,14 @@ async function readAll(t: TableName): Promise<Row[]> {
     if (data.length < 1000) return out
   }
 }
-let refreshing = 0
-export async function refresh() {
-  const owner = uid, turn = ++refreshing
+let refreshing = 0, sent = 0
+export async function refresh(): Promise<void> {
+  const owner = uid, turn = ++refreshing, before = sent
   const [profile, ...tables] = await Promise.all([supabase.from('profiles').select('*').eq('id', owner).maybeSingle(), ...TABLES.map(readAll)])
   if (profile.error) throw profile.error
   if (uid !== owner || turn !== refreshing) return
+  // Algo se guardó mientras se leía: lo leído puede ser anterior a ese cambio y lo haría desaparecer. Se lee otra vez.
+  if (before !== sent) return refresh()
   let data = Object.fromEntries(TABLES.map((t, i) => [t, tables[i]])) as unknown as Data
   let prof = profile.data as Profile
   for (const op of queue) { if (op.table === 'profiles') prof = { ...prof, ...op.data }; else data = applyTo(data, op) }

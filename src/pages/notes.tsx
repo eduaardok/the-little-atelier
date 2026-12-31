@@ -81,7 +81,7 @@ function Editor({ n, back, side, setSide }: { n: Note; back: () => void; side: b
       } catch (e) { console.error(e); bad++ }
     }
     setBusy(false)
-    if (bad) toast.error(bad === 1 ? 'Una imagen no se pudo subir' : `${bad} imágenes no se pudieron subir`, { description: 'Revisa tu conexión y que sean fotos de menos de 50 MB.' })
+    if (bad) toast.error(bad === 1 ? 'Una imagen no se pudo subir' : `${bad} imágenes no se pudieron subir`, { description: 'Revisa tu conexión y que sea una foto JPG o PNG de menos de 50 MB.' })
   }
   // Las imágenes quitadas se borran al salir de la nota, cuando ya no se puede deshacer.
   const alive = useRef(true)

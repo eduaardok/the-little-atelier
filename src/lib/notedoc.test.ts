@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { docOf, paint, shift, textOf } from './notedoc'
+import { docOf, paint, sameDoc, shift, textOf } from './notedoc'
 import { DEF, lookOf, sameLook, SETS } from './notelook'
 import type { ImageBlock, NoteBlock } from './types'
 
@@ -28,6 +28,10 @@ describe('contenido de las notas', () => {
   it('resalta varios párrafos, en cualquier dirección, y salta las imágenes', () => {
     const doc = [p('uno'), img, p('dos'), p('tres')], out = [p('uno', [[1, 3, 'rosa']]), img, p('dos', [[0, 3, 'rosa']]), p('tres', [[0, 2, 'rosa']])]
     expect(paint(doc, [0, 1], [3, 2], 'rosa')).toEqual(out); expect(paint(doc, [3, 2], [0, 1], 'rosa')).toEqual(out); expect(doc[0]).toEqual(p('uno'))
+  })
+  it('reconoce el mismo contenido aunque la base cambie el orden de los campos', () => {
+    const back = [{ m: [[0, 4, 'rosa']], t: 'p', x: 'Hola' }, { w: 50, id: 'a', t: 'i', side: 'c', path: img.path, frame: 'cinta', ratio: 0.75, thumb: null }] as NoteBlock[]
+    expect(sameDoc([p('Hola', [[0, 4, 'rosa']]), img], back)).toBe(true); expect(sameDoc([p('Hola'), img], back)).toBe(false); expect(sameDoc([p('Hola', [[0, 4, 'rosa']]), { ...img, w: 60 }], back)).toBe(false)
   })
   it('mueve una imagen sin salirse de la nota', () => { const d = [img, p('a')]; expect(shift(d, 'a', 1)).toEqual([p('a'), img]); expect(shift(d, 'a', -1)).toBe(d); expect(shift(d, 'z', 1)).toBe(d) })
 })

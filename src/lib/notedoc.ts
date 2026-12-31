@@ -19,6 +19,11 @@ export function docOf(n: Pick<Note, 'body' | 'doc'>): NoteBlock[] {
   return [...lines().map((x): NoteBlock => { const i = x ? old.findIndex((b) => b.x === x) : -1; return i < 0 ? { t: 'p', x } : old.splice(i, 1)[0] }), ...images(doc)]
 }
 
+/** Compara dos contenidos. La base devuelve los campos en otro orden, así que no basta con comparar el texto del JSON. */
+export const sameDoc = (a: NoteBlock[], b: NoteBlock[]) => {
+  const flat = (d: NoteBlock[]) => JSON.stringify(d.map((x) => (isImage(x) ? [x.id, x.path, x.thumb, x.ratio, x.w, x.side, x.frame] : [x.x, x.k ?? '', x.m ?? []])))
+  return a === b || flat(a) === flat(b)
+}
 /** Ordena, recorta espacios de los extremos y une los tramos seguidos del mismo color. */
 export function tidy(x: string, marks: Mark[]): Mark[] {
   const out: Mark[] = []
