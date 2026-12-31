@@ -82,6 +82,12 @@ En iPhone se instala desde Safari: **Compartir → Agregar a inicio**. Luego abr
 
 Las capturas usan datos de ejemplo.
 
+## The Study
+
+Una segunda app, con su propio estilo (grafito y vino, modo claro, oscuro o automático) y sus propias secciones: ideas del día, detalles, hábitos y entrenamiento, dinero, planes, enlaces y concentración.
+
+Comparte código y base de datos con The Little Atelier, pero se compila y se publica aparte, con su dirección y su icono. Cada cuenta solo ve lo suyo: ninguna de las dos puede leer ni cambiar los datos de la otra.
+
 ## Tecnología
 
 - **Vite, React y TypeScript** para la interfaz, con CSS propio y [Motion](https://motion.dev) solo donde hace falta.
@@ -94,6 +100,8 @@ src/
   ui/       piezas compartidas: formularios, menú, buscador, ilustraciones
   pages/    una por sección
   styles/   base (colores, temas y componentes), shell (menú y entrada), pages, focus
+  study/    pantallas y estilo de The Study
+study/      página de entrada e iconos de The Study
 supabase/
   migrations/   esquema completo de la base de datos
 ```
@@ -109,6 +117,7 @@ supabase/
    3. [`20261230000000_cortes_y_cumpleanos.sql`](supabase/migrations/20261230000000_cortes_y_cumpleanos.sql): notas por cortes y cumpleaños.
    4. [`20261231000000_notas_cuaderno.sql`](supabase/migrations/20261231000000_notas_cuaderno.sql): decoración, resaltado e imágenes en las notas.
    5. [`20261231120000_carpetas_notas.sql`](supabase/migrations/20261231120000_carpetas_notas.sql): carpetas y subcarpetas de las notas.
+   6. [`20261231130000_the_study.sql`](supabase/migrations/20261231130000_the_study.sql): invitación para la segunda cuenta y tablas de The Study. Solo hace falta si se va a usar esa app.
 3. En **Authentication → URL Configuration**, pon la dirección de la página publicada como *Site URL*.
 4. En **Authentication → Sign In / Providers → Email**, desactiva *Confirm email* para entrar apenas se crea la cuenta.
 
@@ -127,6 +136,8 @@ npm run dev
 | `npm run dev` | Abre la app en modo desarrollo |
 | `npm test` | Ejecuta las pruebas |
 | `npm run build` | Revisa tipos y genera `dist/`, lista para publicar |
+| `npm run dev:study` | Abre The Study en modo desarrollo |
+| `npm run build:study` | Revisa tipos y genera `dist-study/` |
 | `npm run db:start` | Levanta un Supabase local con Docker, para probar sin tocar los datos reales |
 
 ### 3. Publicarla en Cloudflare Pages
@@ -148,6 +159,25 @@ Desde entonces, cada cambio en `main` ejecuta las pruebas y se publica solo. Si 
 ### 4. Estrenarla
 
 Abre la página y crea la cuenta. **La primera cuenta es la dueña y después el registro se cierra solo**, así que conviene hacerlo apenas se publique.
+
+### 5. Publicar The Study (opcional)
+
+1. Ejecuta en Supabase la migración 6.
+2. En Cloudflare, crea **otro** proyecto de Pages con este mismo repositorio y las mismas variables. Cambia solo estos valores:
+
+   | Campo | Valor |
+   | --- | --- |
+   | Build command | `npm test && npm run build:study` |
+   | Build output directory | `dist-study` |
+
+3. En Supabase, **Authentication → URL Configuration**, añade la dirección nueva en *Redirect URLs*. La *Site URL* no se cambia.
+4. Invita el correo de la segunda cuenta desde el **SQL Editor**, en minúsculas:
+
+   ```sql
+   insert into public.invitados (email) values ('correo@ejemplo.com');
+   ```
+
+5. Abre The Study y crea la cuenta con ese correo enseguida. La invitación sirve una sola vez, y después el registro vuelve a quedar cerrado.
 
 ## Privacidad
 

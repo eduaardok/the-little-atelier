@@ -2,11 +2,12 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { supabase, configured } from '../lib/supabase'
 import { Bow, Wordmark } from './art'
 import { Field } from './kit'
+import { APP, STUDY } from '../lib/app'
 
 const say = (m: string) =>
   /invalid login/i.test(m) ? 'El correo o la contraseña no coinciden. Revísalos e inténtalo otra vez.'
   : /not confirmed/i.test(m) ? 'Falta confirmar tu correo. Abre el enlace que te enviamos y vuelve a entrar.'
-  : /ya tiene dueña|database error saving/i.test(m) ? 'Este atelier ya tiene dueña. Entra con tu cuenta.'
+  : /ya tiene dueña|database error saving/i.test(m) ? STUDY ? 'Este correo todavía no está autorizado para crear una cuenta.' : 'Este atelier ya tiene dueña. Entra con tu cuenta.'
   : /password/i.test(m) ? 'Elige una contraseña de al menos 8 caracteres, difícil de adivinar.'
   : /rate limit|too many/i.test(m) ? 'Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.'
   : 'No pudimos conectarnos. Revisa tu internet e inténtalo de nuevo.'
@@ -17,7 +18,7 @@ export function Login() {
   const [name, setName] = useState(''), [email, setEmail] = useState(''), [pass, setPass] = useState('')
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [info, setInfo] = useState('')
   const [show, setShow] = useState(false)
-  useEffect(() => { document.title = 'The Little Atelier'; if (configured) void supabase.rpc('atelier_disponible').then(({ data }) => data === true && setMode('crear')) }, [])
+  useEffect(() => { document.title = APP.name; if (configured && !STUDY) void supabase.rpc('atelier_disponible').then(({ data }) => data === true && setMode('crear')) }, [])
 
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setBusy(true); setError(''); setInfo('')
@@ -30,14 +31,14 @@ export function Login() {
       } else if (mode === 'crear') {
         const { data, error } = await supabase.auth.signUp({ email: email.trim(), password: pass, options: { data: { display_name: name.trim() }, emailRedirectTo: back } })
         if (error) throw error
-        if (!data.session) { setMode('entrar'); setInfo('Te enviamos un correo para confirmar tu cuenta. Ábrelo en este mismo navegador y tu atelier quedará listo.') }
+        if (!data.session) { setMode('entrar'); setInfo('Te enviamos un correo para confirmar tu cuenta. Ábrelo en este mismo navegador y tu cuenta quedará lista.') }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: pass })
         if (error) throw error
       }
     } catch (x) { setError(say((x as Error).message ?? '')) } finally { setBusy(false) }
   }
-  const T = { entrar: ['Qué bueno verte', 'Entra a tu espacio.'], crear: ['Este espacio es tuyo', 'Crea tu cuenta para estrenarlo. Solo tú podrás entrar.'], olvide: ['Recupera tu acceso', 'Te enviaremos un enlace a tu correo.'] }[mode]
+  const T = { entrar: [STUDY ? 'Hola de nuevo' : 'Qué bueno verte', 'Entra a tu espacio.'], crear: ['Este espacio es tuyo', STUDY ? 'Crea tu cuenta con el correo autorizado. Solo tú verás lo tuyo.' : 'Crea tu cuenta para estrenarlo. Solo tú podrás entrar.'], olvide: ['Recupera tu acceso', 'Te enviaremos un enlace a tu correo.'] }[mode]
   return (
     <main className="login">
       <Cover />
@@ -52,11 +53,12 @@ export function Login() {
         <div aria-live="polite">{error && <p className="notice bad">{error}</p>}{info && <p className="notice">{info}</p>}</div>
         <button className="btn main" disabled={busy || !configured}>{busy ? 'Un momento…' : { entrar: 'Entrar', crear: 'Crear mi cuenta', olvide: 'Enviar enlace' }[mode]}</button>
         {mode === 'entrar' && <button type="button" className="btn quiet" onClick={() => { setMode('olvide'); setError('') }}>Olvidé mi contraseña</button>}
+        {STUDY && mode === 'entrar' && <button type="button" className="btn quiet" onClick={() => { setMode('crear'); setError('') }}>Crear mi cuenta</button>}
         {mode !== 'entrar' && <button type="button" className="btn quiet" onClick={() => { setMode('entrar'); setError(''); setInfo('') }}>{mode === 'crear' ? 'Ya tengo cuenta' : 'Volver'}</button>}
       </form>
     </main>
   )
 }
-const Cover = () => <div className="cover"><div className="cover-in"><Wordmark light /><div className="cover-ribbon"><Bow size={190} /></div><p>Universidad, proyectos y vida, en un mismo cuaderno.</p></div></div>
+const Cover = () => STUDY ? <div className="cover"><div className="cover-in"><b className="t-mark">The Study</b><p>Tus cosas y los detalles que importan.</p></div></div> : <div className="cover"><div className="cover-in"><Wordmark light /><div className="cover-ribbon"><Bow size={190} /></div><p>Universidad, proyectos y vida, en un mismo cuaderno.</p></div></div>
 /** Al entrar, el lazo se desata y la tapa se pliega hasta volverse el menú. */
 export const Unwrap = ({ onDone }: { onDone: () => void }) => <div className="unwrap" aria-hidden onAnimationEnd={(e) => e.target === e.currentTarget && onDone()}><Cover /></div>

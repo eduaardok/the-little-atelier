@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { STUDY } from '../lib/app'
 
 /** Lazo de satén. */
 export function Bow({ size = 48, style }: { size?: number; style?: CSSProperties }) {
@@ -26,7 +27,13 @@ export function Bow({ size = 48, style }: { size?: number; style?: CSSProperties
 
 const PETAL = 'M0 -3C-8 -7 -9.5 -17 -4.5 -21C-2.5 -22.5 -1 -21 0 -19.5C1 -21 2.5 -22.5 4.5 -21C9.5 -17 8 -7 0 -3Z'
 /** Flor de cinco pétalos: `bloom` (0–1) dice cuánto floreció. */
-export function Flower({ bloom, size = 28, faint }: { bloom: number | null; size?: number; faint?: boolean }) {
+/** En The Study, lo mismo con barras que suben. */
+function Bars({ bloom, size = 28, faint }: { bloom: number | null; size?: number; faint?: boolean }) {
+  const n = bloom ? Math.max(1, Math.round(bloom * 5)) : 0
+  return <svg className="level" width={size} height={size * .86} viewBox="0 0 40 34" aria-hidden style={{ opacity: faint ? .35 : 1 }}>{[0, 1, 2, 3, 4].map((i) => <rect key={i} data-on={i < n || undefined} x={1 + i * 8} y={24 - i * 5} width="5" height={9 + i * 5} rx="1.5" />)}</svg>
+}
+export const Flower = STUDY ? Bars : Blossom
+function Blossom({ bloom, size = 28, faint }: { bloom: number | null; size?: number; faint?: boolean }) {
   const open = bloom == null ? 0 : bloom > 0 ? Math.max(1, Math.round(bloom * 5)) : 0
   return (
     <svg className="flower" data-full={bloom === 1 || undefined} width={size} height={size} viewBox="-25 -25 50 50" aria-hidden style={{ opacity: faint ? 0.35 : 1 }}>

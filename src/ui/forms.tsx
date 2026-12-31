@@ -12,6 +12,7 @@ import { downloadIcs } from '../lib/ics'
 import { NO_YEAR } from '../lib/special'
 import { occurrences } from '../lib/agenda'
 import { deleteSubject } from '../lib/media'
+import { STUDY } from '../lib/app'
 
 const has = (s?: string | null) => Boolean(s?.trim())
 const Title = ({ value, onChange, placeholder }: { value?: string; onChange: (v: string) => void; placeholder: string }) => (
@@ -83,7 +84,7 @@ function EventForm({ row, init }: { row: CalEvent | null; init: Partial<CalEvent
         <BirthIn key={d.kind} date={d.date!} year={d.birth_year ?? null} onChange={(date, birth_year) => set({ date, birth_year })} />
         <div className="two"><Field label="Tipo"><Select value={d.kind} options={L.EVENT_KIND} onChange={(kind) => set(kindPatch(kind, d))} /></Field><Remind value={d.remind_minutes} onChange={(remind_minutes) => set({ remind_minutes })} /></div>
       </> : <>
-      <Seg full label="Área" value={d.area!} options={L.AREA} onChange={(area) => set(area === 'personal' ? { area, subject_id: null } : { area })} />
+      {!STUDY && <Seg full label="Área" value={d.area!} options={L.AREA} onChange={(area) => set(area === 'personal' ? { area, subject_id: null } : { area })} />}
       <div className="two">
         <Field label="Fecha"><DateIn required value={d.date} onChange={(date) => set({ date: date ?? '' })} /></Field>
         <Field label="Tipo"><Select value={d.kind!} options={L.EVENT_KIND} onChange={(kind) => set(kindPatch(kind, d))} /></Field>
@@ -199,7 +200,7 @@ function TxForm({ row, init }: { row: Transaction | null; init: Partial<Transact
       {d.kind === 'ahorro' ? (savings.length ? <>
         <Seg full label="Movimiento" value={out ? 'sacar' : 'guardar'} options={[['guardar', 'Guardar'], ['sacar', 'Retirar']]} onChange={(v) => set({ amount: d.amount ? Math.abs(d.amount) * (v === 'sacar' ? -1 : 1) : undefined })} />
         <Field label="Meta de ahorro"><Select value={d.savings_id ?? ''} options={savings.map((s) => [s.id, s.name] as const)} onChange={(savings_id) => set({ savings_id })} /></Field>
-      </> : <p className="muted">Primero crea una meta de ahorro en My Finances.</p>)
+      </> : <p className="muted">Primero crea una meta de ahorro en {STUDY ? 'Dinero' : 'My Finances'}.</p>)
         : <Field label="Categoría"><Select value={d.category!} options={[...new Set([...cats, d.category!])].map((c) => [c, c] as const)} onChange={(category) => set({ category })} /></Field>}
       <div className="two">
         <Field label="Fecha"><DateIn required value={d.date} onChange={(date) => set({ date: date ?? '' })} /></Field>
@@ -225,11 +226,11 @@ export const openSaving = (row: Saving | null) => openLeaf(row ? 'Meta de ahorro
 
 // ───── Hábitos ─────
 function HabitForm({ row }: { row: Habit | null }) {
-  const { d, set, ok, isNew, create } = useDraft('habits', row, { icon: 'flor', days: [0, 1, 2, 3, 4, 5, 6] }, (x) => has(x.name) && !!x.days?.length)
+  const { d, set, ok, isNew, create } = useDraft('habits', row, { icon: STUDY ? 'ejercicio' : 'flor', days: [0, 1, 2, 3, 4, 5, 6] }, (x) => has(x.name) && !!x.days?.length)
   const days = d.days!
   return <LeafForm onEnter={() => (isNew ? create() : closeLeaf())}>
     <div className="leaf-body">
-      <Title value={d.name} onChange={(name) => set({ name })} placeholder="¿Qué quieres cultivar?" />
+      <Title value={d.name} onChange={(name) => set({ name })} placeholder={STUDY ? '¿Qué hábito quieres mantener?' : '¿Qué quieres cultivar?'} />
       <div className="field"><span>Ícono</span><div className="icon-pick" role="group" aria-label="Ícono">{L.HABIT_ICONS.map(([k, t]) => <button type="button" key={k} aria-pressed={d.icon === k} aria-label={t} title={t} onClick={() => set({ icon: k })}><HabitIcon name={k} size={22} /></button>)}</div></div>
       <div className="field"><span>Días</span><div className="days" role="group" aria-label="Días">{DAYS_MIN.map((x, i) => <button type="button" key={i} aria-pressed={days.includes(i)} aria-label={DAYS[i]} onClick={() => set({ days: days.includes(i) ? days.filter((n) => n !== i) : [...days, i].sort() })}>{x}</button>)}</div></div>
       {!isNew && <label className="row"><input type="checkbox" checked={!!d.archived} onChange={(e) => set({ archived: e.target.checked })} />Pausar este hábito</label>}
@@ -244,11 +245,11 @@ function ActivityForm({ row, init }: { row: Activity | null; init: Partial<Activ
   return <LeafForm onEnter={() => (isNew ? create() : closeLeaf())}>
     <div className="leaf-body">
       <Seg full label="Tipo" value={d.kind!} options={L.ACTIVITY} onChange={(kind) => set(kind === 'estudio' ? { kind } : { kind, subject_id: null })} />
-      <Title value={d.title} onChange={(title) => set({ title })} placeholder={{ ejercicio: 'Pilates, caminata, baile…', lectura: '¿Qué estás leyendo?', estudio: '¿Qué estudiaste?' }[d.kind!]} />
+      <Title value={d.title} onChange={(title) => set({ title })} placeholder={{ ejercicio: STUDY ? 'Pierna, correr, fútbol…' : 'Pilates, caminata, baile…', lectura: '¿Qué estás leyendo?', estudio: '¿Qué estudiaste?' }[d.kind!]} />
       <div className="two">
         <Field label="Minutos"><Num value={d.minutes} onChange={(n) => set({ minutes: n == null ? undefined : Math.round(n) })} /></Field>
         <Field label="Fecha"><DateIn required value={d.date} onChange={(date) => set({ date: date ?? '' })} /></Field>
-        {d.kind === 'estudio' && <Field label="Materia"><SubjectSelect value={d.subject_id ?? null} onChange={(subject_id) => set({ subject_id })} /></Field>}
+        {!STUDY && d.kind === 'estudio' && <Field label="Materia"><SubjectSelect value={d.subject_id ?? null} onChange={(subject_id) => set({ subject_id })} /></Field>}
       </div>
     </div>
     <Foot {...{ isNew, ok, create }} label="Registrar" onDelete={() => { closeLeaf(); removeWithUndo('activities', { ...row!, ...d } as Activity, 'Registro eliminado') }} />

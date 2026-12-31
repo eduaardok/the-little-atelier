@@ -8,7 +8,7 @@ import { addDays, addMonths, DAYS_SHORT, fmtFull, fmtLong, fmtMonth, fmtShort, m
 import { Empty, PageHead, Seg } from '../ui/kit'
 import { EntryLine, EntryMark, useEntryColor, useOpenEntry } from '../ui/entries'
 import { openEvent } from '../ui/forms'
-import { useToday } from './home'
+import { useToday } from '../lib/today'
 
 type View = 'mes' | 'semana' | 'dia'
 const canMove = (e: Entry) => e.type === 'tarea' || (e.type === 'evento' && getState().data.events.find((x) => x.id === e.id)?.repeat === 'no')

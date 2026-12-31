@@ -16,6 +16,8 @@ export interface Prefs {
   birth?: { date: string; year: number | null } | null
   /** Diseños de hoja que guardó con su propio nombre. */
   looks?: { name: string; look: NoteLook }[]
+  /** The Study: claro, oscuro o según el dispositivo, las ideas ya hechas hoy y las fechas que son de los dos. */
+  modo?: string; ideas?: { date: string; done: string[] }; hers?: string[]
 }
 export interface Subject extends Base {
   name: string; code: string; teacher: string; room: string; color: string; cover: Cover
@@ -94,11 +96,18 @@ export interface Pin extends Base {
   path: string; thumb_path: string | null; width: number | null; height: number | null
 }
 
+/** Tablas de The Study. */
+export type DetailKind = 'gusto' | 'regalo' | 'talla' | 'lugar' | 'otro'
+export interface Detail extends Base { kind: DetailKind; title: string; note: string; done: boolean }
+export interface Plan extends Base { title: string; note: string; date: string | null; done: boolean }
+export interface LinkRow extends Base { title: string; url: string; topic: string; note: string; pinned: boolean }
+
 export interface Tables {
   subjects: Subject; class_slots: ClassSlot; projects: Project; tasks: Task; events: CalEvent; files: FileRow
   grade_items: GradeItem; habits: Habit; habit_logs: HabitLog; activities: Activity; routines: Routine
   routine_logs: RoutineLog; goals: Goal; savings: Saving; transactions: Transaction; budgets: Budget
   note_folders: NoteFolder; notes: Note; boards: Board; pins: Pin
+  details: Detail; plans: Plan; links: LinkRow
 }
 export type TableName = keyof Tables
 export type Data = { [K in TableName]: Tables[K][] }

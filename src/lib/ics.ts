@@ -1,3 +1,4 @@
+import { APP } from './app'
 import type { CalEvent, Task } from './types'
 import { addDays } from './dates'
 import { eventTitle } from './special'
@@ -14,7 +15,7 @@ const fold = (l: string) => {
 }
 export function toIcs(events: CalEvent[], tasks: Task[]) {
   const now = new Date().toISOString().replace(/[-:]|\.\d{3}/g, '')
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//The Little Atelier//ES', 'CALSCALE:GREGORIAN']
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${APP.name}//ES`, 'CALSCALE:GREGORIAN']
   const one = (id: string, title: string, d: string, s: string | null, e: string | null, remind: number | null, extra: string[]) => {
     lines.push('BEGIN:VEVENT', `UID:${id}@atelier`, `DTSTAMP:${now}`, `SUMMARY:${esc(title)}`)
     if (s) { lines.push(`DTSTART:${stamp(d, s)}`); lines.push(e ? `DTEND:${stamp(d, e)}` : 'DURATION:PT1H') }

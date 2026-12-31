@@ -11,7 +11,7 @@ import { openSettings } from '../ui/settings'
 import { Empty, PageHead, Ribbon } from '../ui/kit'
 import { useOpenEntry } from '../ui/entries'
 import { CoverArt } from '../ui/covers'
-import { useToday } from './home'
+import { useToday } from '../lib/today'
 
 export default function University() {
   const data = useData(), profile = useProfile()!, now = useToday(), open = useOpenEntry()

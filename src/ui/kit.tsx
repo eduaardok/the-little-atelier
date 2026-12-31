@@ -3,6 +3,7 @@ import { Sprig } from './art'
 import { add, update, useTable } from '../lib/db'
 import type { TableName, Tables } from '../lib/types'
 import { closeLeaf, lockLeaf } from './sheet'
+import { APP, STUDY } from '../lib/app'
 
 export const Field = ({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) => (
   <label className="field"><span>{label}</span>{children}{hint && <small className="muted small">{hint}</small>}</label>
@@ -23,10 +24,10 @@ export const Ribbon = ({ value, label, over }: { value: number; label: string; o
   return <div className={`ribbon ${over ? 'over' : ''}`} role="progressbar" aria-label={label} aria-valuenow={v} aria-valuemin={0} aria-valuemax={100}>{v > 0 && <i style={{ width: `${Math.max(v, 4)}%` }} />}</div>
 }
 export const Empty = ({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) => (
-  <div className="empty"><Sprig /><strong>{title}</strong>{children && <p>{children}</p>}{action}</div>
+  <div className="empty">{!STUDY && <Sprig />}<strong>{title}</strong>{children && <p>{children}</p>}{action}</div>
 )
 export const PageHead = ({ title, sub, children }: { title: string; sub: ReactNode; children?: ReactNode }) => {
-  useEffect(() => { document.title = `${title} · The Little Atelier` }, [title])
+  useEffect(() => { document.title = `${title} · ${APP.name}` }, [title])
   return <header className="page-head"><div className="grow"><h1>{title}</h1><p className="muted">{sub}</p></div>{children && <div className="row wrap page-actions">{children}</div>}</header>
 }
 export function SubjectTag({ id }: { id: string | null }) {

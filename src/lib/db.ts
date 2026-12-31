@@ -124,7 +124,7 @@ export async function refresh(): Promise<void> {
   if (uid !== owner || turn !== refreshing) return
   // Algo se guardó mientras se leía: lo leído puede ser anterior a ese cambio y lo haría desaparecer. Se lee otra vez.
   if (before !== sent) return refresh()
-  let data = Object.fromEntries(TABLES.map((t, i) => [t, tables[i]])) as unknown as Data
+  let data = { ...emptyData(), ...Object.fromEntries(TABLES.map((t, i) => [t, tables[i]])) } as Data
   let prof = profile.data as Profile
   for (const op of queue) { if (op.table === 'profiles') prof = { ...prof, ...op.data }; else data = applyTo(data, op) }
   set({ data, profile: prof, phase: 'listo' })

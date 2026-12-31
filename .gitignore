@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-study
 dev-dist
 .env
 .env.*

@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useData, useProfile, useTable } from '../lib/db'
 import { byDate, entriesBetween } from '../lib/agenda'
-import { addDays, countdown, DAYS_SHORT, fmtFull, fmtShort, localDate, range, startOfWeek, today, weekday } from '../lib/dates'
+import { addDays, countdown, DAYS_SHORT, fmtFull, fmtShort, localDate, range, startOfWeek, weekday } from '../lib/dates'
+import { useToday } from '../lib/today'
 import { quoteFor } from '../lib/quotes'
 import { Bow, Flower } from '../ui/art'
 import { Card } from '../ui/forms'
@@ -17,12 +18,6 @@ import { specialDates } from '../lib/special'
 import { usePrefs, type Block } from '../lib/prefs'
 import { PaletteIcon } from '@phosphor-icons/react'
 
-/** La fecha de hoy, que cambia sola si la página queda abierta toda la noche. */
-export function useToday() {
-  const [d, set] = useState(today())
-  useEffect(() => { const t = setInterval(() => set(today()), 30_000); return () => clearInterval(t) }, [])
-  return d
-}
 const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Buenas noches' : h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches' }
 
 export default function Home() {

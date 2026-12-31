@@ -5,11 +5,13 @@ import { useData } from '../lib/db'
 import { begin, clearRun, clock, finishEarly, leftOf, pause, resume, setMini, takeBreak, useMini, useNow, useRun } from '../lib/focus'
 import { savePrefs, usePrefs } from '../lib/prefs'
 import { duration } from '../lib/labels'
+import { STUDY } from '../lib/app'
 import { Seg } from './kit'
 
 const PETAL = 'M0 -3C-8 -7 -9.5 -17 -4.5 -21C-2.5 -22.5 -1 -21 0 -19.5C1 -21 2.5 -22.5 4.5 -21C9.5 -17 8 -7 0 -3Z'
 /** La flor se abre pétalo a pétalo mientras pasa el tiempo. */
 export function Bloom({ value }: { value: number }) {
+  if (STUDY) return <svg className="focus-flower ring" viewBox="-25 -25 50 50" aria-hidden><circle r="21" pathLength="100" /><circle className="ring-on" r="21" pathLength="100" strokeDasharray={`${Math.max(0, Math.min(1, value)) * 100} 100`} transform="rotate(-90)" /></svg>
   return <svg className="focus-flower" viewBox="-25 -25 50 50" aria-hidden>{[0, 1, 2, 3, 4].map((i) => {
     const p = Math.max(0, Math.min(1, value * 5 - i))
     return <g key={i} transform={`rotate(${i * 72})`}><path d={PETAL} fill="none" stroke="currentColor" strokeWidth=".5" opacity=".5" /><path className="focus-petal" d={PETAL} style={{ transform: `scale(${p})`, opacity: p ? 1 : 0 }} /></g>
@@ -34,7 +36,7 @@ export function MiniTimer({ children }: { children?: ReactNode }) {
       {r?.status === 'fin' ? <p className="mini-done" role="status">{work ? 'Bloque terminado' : 'Descanso terminado'}</p>
         : <p className="focus-time" role={r ? 'timer' : undefined}><span className="sr">{r ? `Quedan ${Math.ceil(leftOf(r, now) / 60_000)} minutos` : `${f.work} minutos`}</span><Digits text={clock(r ? leftOf(r, now) : f.work * 60_000)} /></p>}
       {!r ? <Seg label="Duración" value={key} options={options} onChange={(k) => k !== 'otro' && savePrefs({ focus: { ...f, custom: false, work: Number(k), rest: REST[k] } })} />
-        : <p className="focus-about clip">{r.status === 'fin' ? work ? `${duration(Math.round(r.total / 60_000))} de estudio guardados` : 'Cuando quieras, empieza otro.' : r.status === 'pausa' ? 'En pausa' : work ? about : 'Descansa y toma agua.'}</p>}
+        : <p className="focus-about clip">{r.status === 'fin' ? work ? `${duration(Math.round(r.total / 60_000))} ${STUDY ? 'guardados' : 'de estudio guardados'}` : 'Cuando quieras, empieza otro.' : r.status === 'pausa' ? 'En pausa' : work ? about : 'Descansa y toma agua.'}</p>}
       <div className="focus-actions">
         {!r && <button data-icon className="focus-go" onClick={() => begin({ minutes: f.work, rest: f.rest, subject_id: null, task_id: null, title: '', sound: !f.mute })}><PlayIcon size={16} weight="fill" /><span>Empezar</span></button>}
         {r?.status === 'corriendo' && <button data-icon className="focus-go" onClick={pause}><PauseIcon size={16} weight="fill" /><span>Pausar</span></button>}

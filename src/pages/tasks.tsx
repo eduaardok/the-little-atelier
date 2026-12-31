@@ -8,7 +8,7 @@ import { Empty, PageHead, Seg, Select } from '../ui/kit'
 import { byUrgency, TaskList } from '../ui/entries'
 import { QuickTask } from '../ui/quick'
 import { openTask } from '../ui/forms'
-import { useToday } from './home'
+import { useToday } from '../lib/today'
 
 export default function Tasks() {
   const all = useTable('tasks'), subjects = useTable('subjects'), now = useToday()

@@ -1,7 +1,11 @@
 import type { Data, TableName } from './types'
+import { STUDY } from './app'
 
-export const TABLES: TableName[] = ['subjects', 'class_slots', 'projects', 'tasks', 'events', 'files', 'grade_items', 'habits', 'habit_logs', 'activities', 'routines', 'routine_logs', 'goals', 'savings', 'transactions', 'budgets', 'note_folders', 'notes', 'boards', 'pins']
-export const emptyData = () => Object.fromEntries(TABLES.map((t) => [t, []])) as unknown as Data
+const ATELIER: TableName[] = ['subjects', 'class_slots', 'projects', 'tasks', 'events', 'files', 'grade_items', 'habits', 'habit_logs', 'activities', 'routines', 'routine_logs', 'goals', 'savings', 'transactions', 'budgets', 'note_folders', 'notes', 'boards', 'pins']
+const STUDY_TABLES: TableName[] = ['events', 'habits', 'habit_logs', 'activities', 'routines', 'routine_logs', 'goals', 'savings', 'transactions', 'budgets', 'details', 'plans', 'links']
+/** Lo que lee cada app. The Little Atelier no necesita las tablas de The Study, ni al revés. */
+export const TABLES = STUDY ? STUDY_TABLES : ATELIER
+export const emptyData = () => Object.fromEntries(Object.keys(DEFAULTS).map((t) => [t, []])) as unknown as Data
 
 /** Valores iniciales: los mismos que pone la base de datos, para pintar al instante. */
 export const DEFAULTS: { [K in TableName]: object } = {
@@ -23,6 +27,9 @@ export const DEFAULTS: { [K in TableName]: object } = {
   budgets: {},
   note_folders: { color: 'vino', parent_id: null, subject_id: null },
   notes: { title: '', body: '', kind: 'nota', items: [], subject_id: null, pinned: false, remind_at: null, look: {}, doc: null, folder_id: null },
+  details: { kind: 'gusto', note: '', done: false },
+  plans: { note: '', date: null, done: false },
+  links: { topic: '', note: '', pinned: false },
   boards: { description: '' },
   pins: { board_id: null, category: 'personal', title: '', description: '', source_url: '', thumb_path: null, width: null, height: null },
 }

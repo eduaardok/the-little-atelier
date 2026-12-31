@@ -1,3 +1,5 @@
+import { STUDY } from './app'
+
 export const PRIORITY = [['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja']] as const
 export const AREA = [['universidad', 'Universidad'], ['personal', 'Personal']] as const
 export const TASK_KIND = [['tarea', 'Tarea'], ['entrega', 'Entrega'], ['exposicion', 'Exposición'], ['examen', 'Examen']] as const
@@ -15,7 +17,7 @@ export const ACTIVITY = [['ejercicio', 'Ejercicio'], ['lectura', 'Lectura'], ['e
 export const MOMENT = [['manana', 'Mañana'], ['tarde', 'Tarde'], ['noche', 'Noche']] as const
 export const NOTE_KIND = [['nota', 'Nota'], ['lista', 'Lista'], ['idea', 'Idea'], ['recordatorio', 'Recordatorio']] as const
 export const PIN_CATEGORY = [['arquitectura', 'Arquitectura'], ['interiores', 'Diseño de interiores'], ['decoracion', 'Decoración'], ['moda', 'Moda y outfits'], ['belleza', 'Belleza'], ['personal', 'Inspiración personal'], ['materiales', 'Colores y materiales']] as const
-export const EXPENSES = ['Comida', 'Transporte', 'Materiales y maquetas', 'Impresiones', 'Universidad', 'Salud', 'Belleza', 'Ropa', 'Salidas', 'Hogar', 'Suscripciones', 'Otros']
+export const EXPENSES = STUDY ? ['Comida', 'Transporte', 'Universidad', 'Salidas', 'Regalos', 'Entrenamiento', 'Salud', 'Ropa', 'Tecnología', 'Hogar', 'Suscripciones', 'Otros'] : ['Comida', 'Transporte', 'Materiales y maquetas', 'Impresiones', 'Universidad', 'Salud', 'Belleza', 'Ropa', 'Salidas', 'Hogar', 'Suscripciones', 'Otros']
 export const INCOMES = ['Mesada', 'Trabajo', 'Beca', 'Regalo', 'Venta', 'Otros']
 export const HABIT_ICONS = [['flor', 'Flor'], ['agua', 'Agua'], ['ejercicio', 'Ejercicio'], ['libro', 'Lectura'], ['estudio', 'Estudio'], ['luna', 'Descanso'], ['corazon', 'Cuidado personal'], ['comida', 'Alimentación'], ['dibujo', 'Dibujo'], ['calma', 'Calma']] as const
 

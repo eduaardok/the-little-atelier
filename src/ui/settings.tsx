@@ -12,6 +12,7 @@ import { BirthIn } from './forms'
 import { NO_YEAR } from '../lib/special'
 import { savePrefs, usePrefs } from '../lib/prefs'
 import { openStyle } from './style'
+import { APP, STUDY } from '../lib/app'
 import { BusyButton, clearLeaves, closeLeaf, confirmLeaf, openLeaf } from './sheet'
 
 export async function signOut() {
@@ -30,10 +31,30 @@ export function PasswordForm({ onDone }: { onDone?: () => void }) {
     }}>Cambiar contraseña</BusyButton>
   </div>
 }
-function Settings() {
-  const p = useProfile(), birth = usePrefs().birth
+export function Birthday() {
+  const birth = usePrefs().birth
+  return birth ? <><BirthIn date={birth.date} year={birth.year} onChange={(date, year) => savePrefs({ birth: { date, year } })} />
+    <button className="btn quiet tight" style={{ justifySelf: 'start' }} onClick={() => savePrefs({ birth: null })}>Quitar</button></>
+    : <button className="btn" style={{ justifySelf: 'start' }} onClick={() => savePrefs({ birth: { date: `${NO_YEAR}-${today().slice(5)}`, year: null } })}>Añadir mi cumpleaños</button>
+}
+export function Reminders() {
   const can = 'Notification' in window
   const [perm, setPerm] = useState(can ? Notification.permission : 'denied')
+  return <><p className="muted small">{STUDY ? 'La app' : 'El Atelier'} te avisa mientras la página está abierta. Para que tu celular te avise siempre, descarga tu agenda y ábrela con el calendario del teléfono.</p>
+    <div className="row wrap">
+      {can && perm === 'default' && <button className="btn" onClick={async () => setPerm(await Notification.requestPermission())}>Activar notificaciones</button>}
+      {perm === 'granted' && <span className="tag">Notificaciones activadas</span>}
+      {can && perm === 'denied' && <span className="muted small">Las notificaciones están bloqueadas en los permisos del navegador.</span>}
+      <button className="btn" onClick={() => { const { events, tasks } = getState().data; downloadIcs(events, tasks) }}>Descargar agenda (.ics)</button>
+    </div></>
+}
+export const Safety = () => <><PasswordForm />
+  <div className="row wrap">
+    <button className="btn" onClick={() => { const { data, profile } = getState(); download(`${APP.file}-${today()}.json`, JSON.stringify({ perfil: profile, ...data }, null, 2), 'application/json') }}>Descargar mis datos</button>
+    <BusyButton className="btn quiet" run={async () => { clearLeaves(); await signOut() }}>Cerrar sesión</BusyButton>
+  </div></>
+function Settings() {
+  const p = useProfile()
   if (!p) return null
   return <div className="leaf-body" style={{ gap: 22 }}>
     <button className="btn" onClick={() => { closeLeaf(); openStyle() }}><PaletteIcon size={19} />Personalizar mi atelier</button>
@@ -42,9 +63,7 @@ function Settings() {
       <Field label="Símbolo de moneda"><input className="input" maxLength={4} defaultValue={p.currency} onChange={(e) => e.target.value.trim() && saveProfile({ currency: e.target.value.trim() })} /></Field>
     </div>
     <div className="stack"><h3>Tu cumpleaños</h3>
-      {birth ? <><BirthIn date={birth.date} year={birth.year} onChange={(date, year) => savePrefs({ birth: { date, year } })} />
-        <button className="btn quiet tight" style={{ justifySelf: 'start' }} onClick={() => savePrefs({ birth: null })}>Quitar</button></>
-        : <button className="btn" style={{ justifySelf: 'start' }} onClick={() => savePrefs({ birth: { date: `${NO_YEAR}-${today().slice(5)}`, year: null } })}>Añadir mi cumpleaños</button>}
+      <Birthday />
     </div>
     <div className="stack"><h3>Semestre</h3>
       <Field label="Nombre"><input className="input" placeholder="Quinto semestre" value={p.semester_name} onChange={(e) => saveProfile({ semester_name: e.target.value })} /></Field>
@@ -57,19 +76,10 @@ function Settings() {
       <p className="muted small">Las clases aparecen en la agenda solo entre estas fechas.</p>
     </div>
     <div className="stack"><h3>Recordatorios</h3>
-      <p className="muted small">El Atelier te avisa mientras la página está abierta. Para que tu celular te avise siempre, descarga tu agenda y ábrela con el calendario del teléfono.</p>
-      <div className="row wrap">
-        {can && perm === 'default' && <button className="btn" onClick={async () => setPerm(await Notification.requestPermission())}>Activar notificaciones</button>}
-        {perm === 'granted' && <span className="tag">Notificaciones activadas</span>}
-        {can && perm === 'denied' && <span className="muted small">Las notificaciones están bloqueadas en los permisos del navegador.</span>}
-        <button className="btn" onClick={() => { const { events, tasks } = getState().data; downloadIcs(events, tasks) }}>Descargar agenda (.ics)</button>
-      </div>
+      <Reminders />
     </div>
-    <div className="stack"><h3>Seguridad y respaldo</h3><PasswordForm />
-      <div className="row wrap">
-        <button className="btn" onClick={() => { const { data, profile } = getState(); download(`atelier-${today()}.json`, JSON.stringify({ perfil: profile, ...data }, null, 2), 'application/json') }}>Descargar mis datos</button>
-        <BusyButton className="btn quiet" run={async () => { closeLeaf(); await signOut() }}>Cerrar sesión</BusyButton>
-      </div>
+    <div className="stack"><h3>Seguridad y respaldo</h3>
+      <Safety />
     </div>
   </div>
 }
