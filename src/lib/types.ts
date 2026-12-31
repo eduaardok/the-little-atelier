@@ -14,6 +14,8 @@ export interface Prefs {
   focus?: { work: number; rest: number; custom?: boolean; mute?: boolean }
   /** Su cumpleaños. Sin año, `date` usa 2024 para que exista el 29 de febrero. */
   birth?: { date: string; year: number | null } | null
+  /** Diseños de hoja que guardó con su propio nombre. */
+  looks?: { name: string; look: NoteLook }[]
 }
 export interface Subject extends Base {
   name: string; code: string; teacher: string; room: string; color: string; cover: Cover
@@ -64,11 +66,24 @@ export interface Saving extends Base { name: string; target: number; deadline: s
 export type TxKind = 'ingreso' | 'gasto' | 'ahorro'
 export interface Transaction extends Base { kind: TxKind; amount: number; category: string; note: string; date: string; savings_id: string | null }
 export interface Budget extends Base { month: string; category: string; amount: number }
+/** Resaltado: desde, hasta y color. */
+export type Mark = [number, number, string]
+export interface TextBlock { t: 'p'; x: string; k?: 'h' | 'l'; m?: Mark[] }
+export interface ImageBlock { t: 'i'; id: string; path: string; thumb: string | null; ratio: number; w: number; side: 'l' | 'c' | 'r'; frame: 'sencilla' | 'cinta' | 'polaroid' | 'redonda' }
+export type NoteBlock = TextBlock | ImageBlock
+export interface NoteLook {
+  tint: string; acc: string; paper: string; dood: string; dens: string; size: string; edge: string
+  head: string; tall: string; mini: string; tf: string; bf: string; fs: string
+}
 export interface NoteItem { id: string; text: string; done: boolean }
 export type NoteKind = 'nota' | 'lista' | 'idea' | 'recordatorio'
 export interface Note extends Base {
   title: string; body: string; kind: NoteKind; items: NoteItem[]; subject_id: string | null
   pinned: boolean; remind_at: string | null; updated_at: string
+  /** Cómo se ve la hoja. Lo que falta usa la hoja sencilla. */
+  look?: Partial<NoteLook>
+  /** Contenido por bloques. Vacío en las notas de antes: ahí vale `body`. */
+  doc?: NoteBlock[] | null
 }
 export interface Board extends Base { name: string; description: string }
 export type PinCategory = 'arquitectura' | 'interiores' | 'decoracion' | 'moda' | 'belleza' | 'personal' | 'materiales'

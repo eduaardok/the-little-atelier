@@ -21,7 +21,7 @@ export const DEFAULTS: { [K in TableName]: object } = {
   savings: { deadline: null },
   transactions: { category: 'Otros', note: '', savings_id: null },
   budgets: {},
-  notes: { title: '', body: '', kind: 'nota', items: [], subject_id: null, pinned: false, remind_at: null },
+  notes: { title: '', body: '', kind: 'nota', items: [], subject_id: null, pinned: false, remind_at: null, look: {}, doc: null },
   boards: { description: '' },
   pins: { board_id: null, category: 'personal', title: '', description: '', source_url: '', thumb_path: null, width: null, height: null },
 }

@@ -40,7 +40,10 @@ export function SubjectSelect({ value, onChange, empty = 'Ninguna' }: { value: s
 /** Área de texto que crece con lo que se escribe. */
 export function Grow(p: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const ref = useRef<HTMLTextAreaElement>(null)
-  useLayoutEffect(() => { const e = ref.current!; e.style.height = 'auto'; e.style.height = `${e.scrollHeight + 2}px` }, [p.value])
+  const fit = () => { const e = ref.current; if (e) { e.style.height = 'auto'; e.style.height = `${e.scrollHeight + 2}px` } }
+  useLayoutEffect(fit, [p.value])
+  // También al girar el celular o cuando termina de cargar la letra.
+  useEffect(() => { let w = 0; const o = new ResizeObserver(([e]) => { if (e.contentRect.width !== w) { w = e.contentRect.width; fit() } }); o.observe(ref.current!); document.fonts.addEventListener('loadingdone', fit); return () => { o.disconnect(); document.fonts.removeEventListener('loadingdone', fit) } }, [])
   return <textarea ref={ref} rows={1} {...p} style={{ ...p.style, resize: 'none', overflow: 'hidden' }} />
 }
 /** Campo numérico que acepta coma o punto y no estorba mientras se escribe. */
