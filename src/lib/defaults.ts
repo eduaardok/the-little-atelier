@@ -1,6 +1,6 @@
 import type { Data, TableName } from './types'
 
-export const TABLES: TableName[] = ['subjects', 'class_slots', 'projects', 'tasks', 'events', 'files', 'grade_items', 'habits', 'habit_logs', 'activities', 'routines', 'routine_logs', 'goals', 'savings', 'transactions', 'budgets', 'notes', 'boards', 'pins']
+export const TABLES: TableName[] = ['subjects', 'class_slots', 'projects', 'tasks', 'events', 'files', 'grade_items', 'habits', 'habit_logs', 'activities', 'routines', 'routine_logs', 'goals', 'savings', 'transactions', 'budgets', 'note_folders', 'notes', 'boards', 'pins']
 export const emptyData = () => Object.fromEntries(TABLES.map((t) => [t, []])) as unknown as Data
 
 /** Valores iniciales: los mismos que pone la base de datos, para pintar al instante. */
@@ -21,7 +21,8 @@ export const DEFAULTS: { [K in TableName]: object } = {
   savings: { deadline: null },
   transactions: { category: 'Otros', note: '', savings_id: null },
   budgets: {},
-  notes: { title: '', body: '', kind: 'nota', items: [], subject_id: null, pinned: false, remind_at: null, look: {}, doc: null },
+  note_folders: { color: 'vino', parent_id: null, subject_id: null },
+  notes: { title: '', body: '', kind: 'nota', items: [], subject_id: null, pinned: false, remind_at: null, look: {}, doc: null, folder_id: null },
   boards: { description: '' },
   pins: { board_id: null, category: 'personal', title: '', description: '', source_url: '', thumb_path: null, width: null, height: null },
 }
@@ -30,11 +31,12 @@ export const DEFAULTS: { [K in TableName]: object } = {
 export const CASCADE: Partial<Record<TableName, { table: TableName; key: string; mode: 'delete' | 'null' }[]>> = {
   subjects: [
     ...(['class_slots', 'projects', 'files', 'grade_items'] as const).map((table) => ({ table, key: 'subject_id', mode: 'delete' as const })),
-    ...(['tasks', 'events', 'notes', 'activities'] as const).map((table) => ({ table, key: 'subject_id', mode: 'null' as const })),
+    ...(['tasks', 'events', 'notes', 'activities', 'note_folders'] as const).map((table) => ({ table, key: 'subject_id', mode: 'null' as const })),
   ],
   projects: [{ table: 'tasks', key: 'project_id', mode: 'null' }, { table: 'files', key: 'project_id', mode: 'null' }],
   habits: [{ table: 'habit_logs', key: 'habit_id', mode: 'delete' }],
   routines: [{ table: 'routine_logs', key: 'routine_id', mode: 'delete' }],
   savings: [{ table: 'transactions', key: 'savings_id', mode: 'delete' }],
+  note_folders: [{ table: 'note_folders', key: 'parent_id', mode: 'null' }, { table: 'notes', key: 'folder_id', mode: 'null' }],
   boards: [{ table: 'pins', key: 'board_id', mode: 'null' }],
 }

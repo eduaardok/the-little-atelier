@@ -76,10 +76,12 @@ export interface NoteLook {
   head: string; tall: string; mini: string; tf: string; bf: string; fs: string
 }
 export interface NoteItem { id: string; text: string; done: boolean }
+/** Carpeta de My Notes. `subject_id` solo se usa en las de primer nivel. */
+export interface NoteFolder extends Base { name: string; color: string; parent_id: string | null; subject_id: string | null }
 export type NoteKind = 'nota' | 'lista' | 'idea' | 'recordatorio'
 export interface Note extends Base {
   title: string; body: string; kind: NoteKind; items: NoteItem[]; subject_id: string | null
-  pinned: boolean; remind_at: string | null; updated_at: string
+  pinned: boolean; remind_at: string | null; updated_at: string; folder_id?: string | null
   /** Cómo se ve la hoja. Lo que falta usa la hoja sencilla. */
   look?: Partial<NoteLook>
   /** Contenido por bloques. Vacío en las notas de antes: ahí vale `body`. */
@@ -96,7 +98,7 @@ export interface Tables {
   subjects: Subject; class_slots: ClassSlot; projects: Project; tasks: Task; events: CalEvent; files: FileRow
   grade_items: GradeItem; habits: Habit; habit_logs: HabitLog; activities: Activity; routines: Routine
   routine_logs: RoutineLog; goals: Goal; savings: Saving; transactions: Transaction; budgets: Budget
-  notes: Note; boards: Board; pins: Pin
+  note_folders: NoteFolder; notes: Note; boards: Board; pins: Pin
 }
 export type TableName = keyof Tables
 export type Data = { [K in TableName]: Tables[K][] }

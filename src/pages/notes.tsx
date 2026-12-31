@@ -1,38 +1,54 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { ArrowLeftIcon, ArrowUUpLeftIcon, EraserIcon, FlowerLotusIcon, HighlighterIcon, ImageIcon, ListBulletsIcon, ListChecksIcon, MagnifyingGlassIcon, PlusIcon, PushPinIcon, TextHIcon, TrashIcon, XIcon } from '@phosphor-icons/react'
+import { ArrowLeftIcon, ArrowUUpLeftIcon, CaretRightIcon, EraserIcon, FlowerLotusIcon, FolderIcon, FolderPlusIcon, HighlighterIcon, ImageIcon, ListBulletsIcon, ListChecksIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon, PushPinIcon, TextHIcon, TrashIcon, XIcon } from '@phosphor-icons/react'
 import { add, getState, remove, removeWithUndo, update, useTable } from '../lib/db'
 import type { ImageBlock, Note, NoteBlock, NoteItem, NoteKind } from '../lib/types'
 import { docOf, images, paint, PENS, shift, textOf, type Pen } from '../lib/notedoc'
 import { coverVars, lookOf, lookVars } from '../lib/notelook'
+import { foldersIn, noteAt, notesIn, pathOf, placeOf, type Place } from '../lib/folders'
 import { erase, MAX_FILE, upload } from '../lib/media'
 import { at, fmtLong, iso, localDate, nowTime, relative } from '../lib/dates'
 import { label, NOTE_KIND } from '../lib/labels'
-import { Check, Empty, Field, Grow, PageHead, Seg, Select, SubjectSelect, SubjectTag } from '../ui/kit'
+import { Check, Empty, Field, Grow, PageHead, Seg, Select, SubjectTag } from '../ui/kit'
 import { Decorate, Edge, ImagePanel } from '../ui/decorate'
+import { editFolder, newFolder, openMove, Tiles, usePlaceName } from '../ui/folders'
 import { NoteText, type TextApi } from '../ui/notetext'
 import { confirmLeaf } from '../ui/sheet'
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 export default function Notes() {
-  const notes = useTable('notes'), subjects = useTable('subjects')
-  const [q, setQ] = useSearchParams(), [text, setText] = useState(''), [kind, setKind] = useState<'' | NoteKind>(''), [sub, setSub] = useState(''), [side, setSide] = useState(false)
+  const notes = useTable('notes'), subjects = useTable('subjects'), folders = useTable('note_folders'), where = usePlaceName()
+  const [q, setQ] = useSearchParams(), [text, setText] = useState(''), [kind, setKind] = useState<'' | NoteKind>(''), [side, setSide] = useState(false)
   const sel = notes.find((n) => n.id === q.get('n'))
-  const list = useMemo(() => notes.filter((n) => (!kind || n.kind === kind) && (!sub || (sub === 'personal' ? !n.subject_id : n.subject_id === sub)) && norm([n.title, n.body, ...n.items.map((i) => i.text)].join(' ')).includes(norm(text.trim())))
-    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updated_at.localeCompare(a.updated_at)), [notes, kind, sub, text])
-  const create = () => { const n = add('notes', { kind: kind || 'nota', subject_id: sub && sub !== 'personal' ? sub : null, items: kind === 'lista' ? [{ id: crypto.randomUUID(), text: '', done: false }] : [] }); setText(''); setSide(false); setQ({ n: n.id }) }
+  // El lugar abierto vive en la dirección: el botón Atrás del celular sube de carpeta. Si ya no existe, vuelve al inicio.
+  const c = (q.get('c') ?? '') as Place, id = c.slice(2)
+  const place: Place = c.startsWith('f:') ? (folders.some((f) => f.id === id) ? c : '') : c.startsWith('s:') ? (subjects.some((s) => s.id === id) ? c : '') : c === 'personal' ? c : ''
+  const path = place.startsWith('f:') ? pathOf(folders, id) : [], folder = path.at(-1), subject = subjects.find((s) => s.id === (place.startsWith('s:') ? id : path[0]?.subject_id))
+  const open = (p: Place, n?: string) => { setSide(false); setQ({ ...(p ? { c: p } : {}), ...(n ? { n } : {}) }) }
+  const words = norm(text.trim())
+  const list = useMemo(() => notesIn(notes, folders, place, !!words || !!kind).filter((n) => (!kind || n.kind === kind) && norm([n.title, n.body, ...n.items.map((i) => i.text)].join(' ')).includes(words))
+    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updated_at.localeCompare(a.updated_at)), [notes, folders, place, kind, words])
+  const create = () => { const n = add('notes', { kind: kind || 'nota', ...noteAt(folders, place), items: kind === 'lista' ? [{ id: crypto.randomUUID(), text: '', done: false }] : [] }); setText(''); open(place, n.id) }
+  const crumbs: [Place, string][] = [['', 'Mis notas'], ...(place === 'personal' ? [['personal', 'Personales'] as [Place, string]] : []), ...(subject ? [[`s:${subject.id}`, subject.name] as [Place, string]] : []), ...path.map((f) => [`f:${f.id}`, f.name] as [Place, string])]
   return <div className="page notes" data-open={!!sel || undefined} data-side={(!!sel && side) || undefined}>
     <PageHead title="My Notes" sub="Apuntes y notas"><button className="btn main" onClick={create}><PlusIcon size={18} />Nueva nota</button></PageHead>
     <div className="notes-grid">
       <section className="note-list">
-        <div className="search-in"><MagnifyingGlassIcon size={18} /><input type="search" placeholder="Buscar en mis notas" aria-label="Buscar en mis notas" value={text} onChange={(e) => setText(e.target.value)} /></div>
+        <div className="search-in"><MagnifyingGlassIcon size={18} /><input type="search" placeholder={place ? `Buscar en ${crumbs.at(-1)![1]}` : 'Buscar en mis notas'} aria-label="Buscar en mis notas" value={text} onChange={(e) => setText(e.target.value)} /></div>
         <Seg label="Tipo" value={kind} options={[['', 'Todas'], ['nota', 'Notas'], ['lista', 'Listas'], ['idea', 'Ideas'], ['recordatorio', 'Avisos']]} onChange={setKind} />
-        <Select label="Materia" value={sub} options={[['', 'Todas las materias y personales'], ['personal', 'Solo personales'], ...subjects.map((s) => [s.id, s.name] as const)]} onChange={setSub} />
-        <ul>{list.map((n) => <li key={n.id}><button className="note-item" aria-pressed={n.id === sel?.id} onClick={() => setQ({ n: n.id })}><span className="nb-cover" style={coverVars(lookOf(n.look))} aria-hidden><i /></span><span className="nb-item"><span className="row"><b className="grow clip">{n.title || 'Sin título'}</b>{n.pinned && <PushPinIcon size={15} weight="fill" />}</span><span className="muted small two-lines">{n.body || n.items.map((i) => i.text).filter(Boolean).join(', ') || (n.doc?.some((b) => b.t === 'i') ? 'Con imágenes' : 'Vacía')}</span><span className="row meta"><span className="muted small">{relative(localDate(n.updated_at))}</span><SubjectTag id={n.subject_id} /></span></span></button></li>)}</ul>
-        {!list.length && <Empty title={notes.length ? 'Nada coincide' : 'Tu primer apunte'}>{notes.length ? 'Prueba con otra palabra o quita los filtros.' : 'Guarda apuntes de clase, ideas para tus proyectos, listas de materiales.'}</Empty>}
+        <div className="here"><nav aria-label="Dónde estás" ref={(e) => { if (e) e.scrollLeft = e.scrollWidth }}>{crumbs.map(([p, t], i) => <span key={p}>{i > 0 && <CaretRightIcon size={13} />}<button aria-current={i === crumbs.length - 1 ? 'page' : undefined} onClick={() => open(p)}>{t}</button></span>)}</nav>
+          {folder && <button className="icon-btn" aria-label={`Editar la carpeta ${folder.name}`} title="Editar carpeta" onClick={() => editFolder(folder, (p) => open(p))}><PencilSimpleIcon size={19} /></button>}
+          {place !== 'personal' && <button className="icon-btn" aria-label={path.length ? 'Nueva subcarpeta' : 'Nueva carpeta'} title={path.length ? 'Nueva subcarpeta' : 'Nueva carpeta'} onClick={() => newFolder(place)}><FolderPlusIcon size={21} /></button>}</div>
+        <div className="note-scroll">
+          {!words && !kind && <Tiles place={place} onOpen={(p) => open(p)} />}
+          {!place && !words && !kind && list.length > 0 && <h2 className="note-all">Todas las notas</h2>}
+          <ul>{list.map((n) => { const at = placeOf(n, folders); return <li key={n.id} draggable onDragStart={(e) => { e.dataTransfer.setData('text/nota', n.id); e.dataTransfer.effectAllowed = 'move' }}><button className="note-item" aria-pressed={n.id === sel?.id} onClick={() => open(place, n.id)}><span className="nb-cover" style={coverVars(lookOf(n.look))} aria-hidden><i /></span><span className="nb-item"><span className="row"><b className="grow clip">{n.title || 'Sin título'}</b>{n.pinned && <PushPinIcon size={15} weight="fill" />}</span><span className="muted small two-lines">{n.body || n.items.map((i) => i.text).filter(Boolean).join(', ') || (n.doc?.some((b) => b.t === 'i') ? 'Con imágenes' : 'Vacía')}</span><span className="row meta"><span className="muted small">{relative(localDate(n.updated_at))}</span>
+            {at !== place && (at.startsWith('f:') ? <span className="tag" data-c={folders.find((f) => f.id === n.folder_id)?.color} title={where(at)}><FolderIcon size={13} weight="fill" /><span className="clip">{folders.find((f) => f.id === n.folder_id)?.name}</span></span> : <SubjectTag id={n.subject_id} />)}</span></span></button></li> })}</ul>
+          {!list.length && (words || kind ? <Empty title="Nada coincide">Prueba con otra palabra o quita los filtros.</Empty> : !notes.length ? <Empty title="Tu primer apunte">Guarda apuntes de clase, ideas para tus proyectos, listas de materiales.</Empty> : place && <Empty title={foldersIn(folders, place).length ? 'Sin notas sueltas aquí' : 'Todavía está vacía'}>Crea una nota aquí o mueve una desde su botón de carpeta.</Empty>)}
+        </div>
       </section>
-      {sel ? <Editor key={sel.id} n={sel} back={() => { setSide(false); setQ({}) }} side={side} setSide={setSide} /> : <section className="panel note-paper"><Empty title="Elige una nota">O crea una nueva. Todo se guarda mientras escribes.</Empty></section>}
+      {sel ? <Editor key={sel.id} n={sel} back={() => open(place)} side={side} setSide={setSide} /> : <section className="panel note-paper"><Empty title="Elige una nota">O crea una nueva. Todo se guarda mientras escribes.</Empty></section>}
     </div>
   </div>
 }
@@ -40,7 +56,7 @@ interface Snap { title: string; body: string; doc: Note['doc']; look: Note['look
 function Editor({ n, back, side, setSide }: { n: Note; back: () => void; side: boolean; setSide: (on: boolean) => void }) {
   const set = (p: Partial<Note>) => update('notes', n.id, p)
   const items = (f: (l: NoteItem[]) => NoteItem[]) => set({ items: f(n.items) })
-  const [focus, setFocus] = useState('')
+  const [focus, setFocus] = useState(''), where = usePlaceName(), here = placeOf(n, useTable('note_folders'))
   const insert = (after?: string) => { const it = { id: crypto.randomUUID(), text: '', done: false }; setFocus(it.id); items((l) => { const i = after ? l.findIndex((x) => x.id === after) + 1 : l.length; return [...l.slice(0, i), it, ...l.slice(i)] }) }
   const remind = n.remind_at ? new Date(n.remind_at) : null, rd = remind ? iso(remind) : '', rt = remind ? `${String(remind.getHours()).padStart(2, '0')}:${String(remind.getMinutes()).padStart(2, '0')}` : ''
 
@@ -97,7 +113,7 @@ function Editor({ n, back, side, setSide }: { n: Note; back: () => void; side: b
     {pic ? <ImagePanel pic={pic} onPic={editPic} onMove={(by) => change(shift(doc, pic.id, by))} onDelete={() => { change(doc.filter((b) => b !== pic)); setPicked(null); setSide(false) }} onClose={() => { setPicked(null); setSide(false) }} />
       : side && <Decorate look={look} onLook={(l) => { snap(); set({ look: l }) }} onClose={() => setSide(false)} />}
     <article className="nb-desk" onKeyDown={(e) => { if (e.key === 'Escape' && (pen || side)) { setPen(null); setPicked(null); setSide(false) } if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).closest('.checklist')) { e.preventDefault(); undo() } }}>
-      <div className="row note-tools"><button className="icon-btn only-small" aria-label="Volver a mis notas" onClick={back}><ArrowLeftIcon /></button><Select label="Tipo de nota" value={n.kind} options={NOTE_KIND} onChange={(kind) => set({ kind })} /><SubjectSelect value={n.subject_id} empty="Personal" onChange={(subject_id) => set({ subject_id })} /><span className="grow" />
+      <div className="row note-tools"><button className="icon-btn only-small" aria-label="Volver a mis notas" onClick={back}><ArrowLeftIcon /></button><Select label="Tipo de nota" value={n.kind} options={NOTE_KIND} onChange={(kind) => set({ kind })} /><button className="input place-in" aria-label={`Guardada en ${where(here)}. Cambiar de lugar`} title={where(here)} onClick={() => openMove(n, here)}><FolderIcon size={17} /><span className="clip">{where(here).split(' / ').at(-1)}</span></button><span className="grow" />
         <button className="icon-btn" aria-pressed={n.pinned} aria-label={n.pinned ? 'Quitar de fijadas' : 'Fijar arriba'} onClick={() => set({ pinned: !n.pinned })}><PushPinIcon weight={n.pinned ? 'fill' : 'light'} /></button>
         <button className="icon-btn" aria-label="Añadir lista de pendientes" onClick={() => insert()}><ListChecksIcon /></button>
         <button className="icon-btn" aria-label="Eliminar nota" onClick={drop}><TrashIcon /></button></div>

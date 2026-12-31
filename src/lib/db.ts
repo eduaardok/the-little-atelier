@@ -167,7 +167,7 @@ export function add<K extends TableName>(table: K, row: New<K>): Tables[K] {
   return full
 }
 export function update<K extends TableName>(table: K, id: string, patch: Partial<Tables[K]>) {
-  push({ table, kind: 'update', id, data: (table === 'notes' ? { ...patch, updated_at: new Date().toISOString() } : patch) as Record<string, unknown> })
+  push({ table, kind: 'update', id, data: (table === 'notes' ? { updated_at: new Date().toISOString(), ...patch } : patch) as Record<string, unknown> })
 }
 export const remove = (table: TableName, id: string) => push({ table, kind: 'delete', id })
 /** Borra y ofrece deshacer. Solo para filas sin nada colgando de ellas. */

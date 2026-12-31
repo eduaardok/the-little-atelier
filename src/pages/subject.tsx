@@ -7,6 +7,7 @@ import type { FileKind, FileRow } from '../lib/types'
 import { countdown, DAYS, fmtShort, localDate } from '../lib/dates'
 import { dec, FILE_KIND, FILE_KIND_PLURAL, fileSize, label, STATUS } from '../lib/labels'
 import { erase, MAX_FILE, openFile, upload, useSigned } from '../lib/media'
+import { pathOf } from '../lib/folders'
 import { subjectGrade } from '../lib/grades'
 import { Card, openProject, openSubject, openTask } from '../ui/forms'
 import { Empty, Field, Foot, LeafForm, Ribbon, Seg, Select, useDraft } from '../ui/kit'
@@ -53,8 +54,8 @@ export default function SubjectPage() {
         <Ribbon label={`Avance de ${p.title}`} value={p.progress} /></button></li> })}</ul>
         : <Empty title="Aún no hay proyectos">Crea trabajos individuales o grupales con su entrega, exposición y avance.</Empty>}</Card>}
     {tab === 'archivos' && <Files subject={s.id} />}
-    {tab === 'apuntes' && <Card title="Apuntes" action={<button className="btn main tight" onClick={() => go(`/notas?n=${add('notes', { subject_id: id }).id}`)}><PlusIcon size={16} />Nuevo apunte</button>}>
-      {notes.length ? <ul className="note-cards">{notes.map((n) => <li key={n.id}><Link to={`/notas?n=${n.id}`}><b>{n.title || 'Sin título'}</b><p className="muted small">{n.body.slice(0, 130) || n.items.map((i) => i.text).join(', ').slice(0, 130)}</p></Link></li>)}</ul> : <Empty title="Sin apuntes todavía">Los apuntes de esta materia también viven en My Notes.</Empty>}</Card>}
+    {tab === 'apuntes' && <Card title="Apuntes" action={<div className="row"><Link className="btn quiet tight" to={`/notas?c=s:${id}`}>Ver carpetas</Link><button className="btn main tight" onClick={() => go(`/notas?c=s:${id}&n=${add('notes', { subject_id: id }).id}`)}><PlusIcon size={16} />Nuevo apunte</button></div>}>
+      {notes.length ? <ul className="note-cards">{notes.map((n) => <li key={n.id}><Link to={`/notas?n=${n.id}`}><b>{n.title || 'Sin título'}</b>{n.folder_id && <span className="muted small">{pathOf(data.note_folders, n.folder_id).map((f) => f.name).join(' / ')}</span>}<p className="muted small">{n.body.slice(0, 130) || n.items.map((i) => i.text).join(', ').slice(0, 130)}</p></Link></li>)}</ul> : <Empty title="Sin apuntes todavía">Los apuntes de esta materia también viven en My Notes.</Empty>}</Card>}
     {tab === 'notas' && <GradeBook subject={s} />}
   </div>
 }

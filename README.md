@@ -23,7 +23,7 @@ En español, para computadora, tablet y celular.
 | **My University** | Un libro por materia, con color y portada a elección: horario, proyectos, archivos, apuntes y notas |
 | **My Habits** | Hábitos, rutinas, objetivos y ejercicio, con un jardín que florece según la constancia |
 | **My Finances** | Ingresos, gastos, presupuesto por categoría, ahorros y dinero disponible |
-| **My Notes** | Notas, listas, ideas y avisos estilo cuaderno: resaltador, imágenes con marco, papeles, bordes, encabezados y dibujos de fondo, con guardado mientras se escribe |
+| **My Notes** | Notas, listas, ideas y avisos estilo cuaderno: resaltador, imágenes con marco, papeles, bordes, encabezados y dibujos de fondo, con guardado mientras se escribe. Se ordenan por materia, con carpetas y subcarpetas |
 | **Inspiration** | Galería tipo Pinterest con tableros y categorías |
 | **My Grades** | Notas por cortes, el mínimo que se necesita en el examen final y sugerencias para aprobar |
 | **My Focus** | Temporizador de concentración y reloj a pantalla completa, con registro del tiempo de estudio |
@@ -108,6 +108,7 @@ supabase/
    2. [`20261229000000_personalizacion.sql`](supabase/migrations/20261229000000_personalizacion.sql): temas y portadas.
    3. [`20261230000000_cortes_y_cumpleanos.sql`](supabase/migrations/20261230000000_cortes_y_cumpleanos.sql): notas por cortes y cumpleaños.
    4. [`20261231000000_notas_cuaderno.sql`](supabase/migrations/20261231000000_notas_cuaderno.sql): decoración, resaltado e imágenes en las notas.
+   5. [`20261231120000_carpetas_notas.sql`](supabase/migrations/20261231120000_carpetas_notas.sql): carpetas y subcarpetas de las notas.
 3. En **Authentication → URL Configuration**, pon la dirección de la página publicada como *Site URL*.
 4. En **Authentication → Sign In / Providers → Email**, desactiva *Confirm email* para entrar apenas se crea la cuenta.
 

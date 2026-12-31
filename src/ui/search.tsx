@@ -5,6 +5,7 @@ import { useData, useProfile } from '../lib/db'
 import { fmtShort } from '../lib/dates'
 import { cash, label, NOTE_KIND, PIN_CATEGORY } from '../lib/labels'
 import { eventTitle } from '../lib/special'
+import { subjectOf } from '../lib/folders'
 import { closeLeaf, openLeaf } from './sheet'
 import { openActivity, openEvent, openHabit, openProject, openTask, openTx } from './forms'
 import { NAV } from './nav'
@@ -28,6 +29,7 @@ function Search() {
     take('Eventos', data.events, (t) => m(eventTitle(t), t.notes, t.location, of(t.subject_id)), (t) => ({ key: t.id, title: eventTitle(t), detail: fmtShort(t.date), run: () => openEvent(t) }))
     take('Proyectos', data.projects, (p) => m(p.title, p.description, p.members, of(p.subject_id)), (p) => ({ key: p.id, title: p.title, detail: of(p.subject_id), run: () => openProject(p) }))
     take('Notas', data.notes, (n) => m(n.title, n.body, of(n.subject_id), ...n.items.map((i) => i.text)), (n) => ({ key: n.id, title: n.title || n.body.slice(0, 50) || 'Sin título', detail: of(n.subject_id) || label(NOTE_KIND, n.kind), run: () => go(`/notas?n=${n.id}`) }))
+    take('Carpetas', data.note_folders, (f) => m(f.name), (f) => ({ key: f.id, title: f.name, detail: of(subjectOf(data.note_folders, f.id)) || 'My Notes', run: () => go(`/notas?c=f:${f.id}`) }))
     take('Archivos', data.files, (f) => m(f.name, f.kind, of(f.subject_id)), (f) => ({ key: f.id, title: f.name, detail: of(f.subject_id), run: () => go(`/universidad/${f.subject_id}?ver=archivos&f=${f.id}`) }))
     take('Inspiración', data.pins, (p) => m(p.title, p.description, label(PIN_CATEGORY, p.category)), (p) => ({ key: p.id, title: p.title || label(PIN_CATEGORY, p.category), detail: label(PIN_CATEGORY, p.category), run: () => go(`/inspiracion?pin=${p.id}`) }))
     take('Tableros', data.boards, (b) => m(b.name, b.description), (b) => ({ key: b.id, title: b.name, detail: 'Tablero', run: () => go(`/inspiracion?tablero=${b.id}`) }))
