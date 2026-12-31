@@ -16,12 +16,12 @@ describe('calificación por cortes', () => {
     for (let a = 580; a <= 990; a += 7) for (let b = 580; b <= 990; b += 13) {
       const x = c({ c1: a / 100, c2: b / 100 }), n = examNeeded(x, 7)
       expect(c({ c1: a / 100, c2: b / 100, ex: n }).outcome).toBe('aprobada')
-      if (n > 0) expect(c({ c1: a / 100, c2: b / 100, ex: n - 0.01 }).outcome).toBe('reprobada')
+      if (n > 0) expect(c({ c1: a / 100, c2: b / 100, ex: n - 0.01 }).outcome).not.toBe('aprobada')
     }
   })
   it('un 6,999 no se muestra como 7', () => {
     expect(examNeeded(c({ c1: 7, c2: 7.1 }), 7)).toBe(6.89)
-    const x = c({ c1: 7, c2: 7.1, ex: 6.88 }); expect(x.final).toBe(6.99); expect(x.outcome).toBe('reprobada')
+    const x = c({ c1: 7, c2: 7.1, ex: 6.88 }); expect(x.final).toBe(6.99); expect(x.outcome).toBe('supletorio')
   })
   it('reconoce lo imposible, lo ya logrado y lo vacío', () => {
     expect(c({ c1: 5.7, c2: 5.7 }).outcome).toBe('imposible')
@@ -53,6 +53,24 @@ describe('calificación por cortes', () => {
     expect(c({ acc: 4 }).outcome).toBe('posible'); expect(examNeeded(c({ acc: 4 }), 7)).toBe(10); expect(c({ acc: 3.99 }).outcome).toBe('imposible'); expect(c({ acc: 7 }).outcome).toBe('lograda')
     expect(c({ acc: 5.6, c1: 2, c1a: 1 })).toMatchObject({ earned: 5.6, pending: 0, average: 8 }); expect(c({ acc: 5.6, ex: 4.67 })).toMatchObject({ outcome: 'aprobada', final: 7 })
     expect(c({ acc: 0 }).outcome).toBe('imposible')
+  })
+  it('si con el examen no aprueba, calcula el supletorio y topa la nota en 7', () => {
+    const x = c({ acc: 5, ex: 5 }); expect(x).toMatchObject({ outcome: 'supletorio', final: 6.5, retake: { before: 6.5, need: 6.67, score: null } })
+    expect(c({ acc: 5, ex: 5, su: 10 })).toMatchObject({ outcome: 'aprobada', final: 7, average: 7 })
+    expect(c({ acc: 5, ex: 5, su: 6.67 })).toMatchObject({ outcome: 'aprobada', final: 7 })
+    expect(c({ acc: 5, ex: 5, su: 6.66 })).toMatchObject({ outcome: 'reprobada', final: 6.99 })
+    expect(c({ c1: 6, c2: 6, ex: 6 })).toMatchObject({ outcome: 'supletorio', retake: { before: 6, need: 9.34 } })
+  })
+  it('los consejos nunca mencionan el supletorio', () => { for (const x of [{ c1: 6, c2: 6 }, { c1: 5, c2: 5 }, { c1: 8 }, { acc: 5, ex: 5 }]) expect(advice(c(x), { scores: x }, [], 10, 7).join(' ')).not.toMatch(/supletorio/i) })
+  it('no hay supletorio si aprobó, si falta un corte o si ni con 10 alcanza', () => {
+    expect(c({ acc: 5, ex: 7, su: 3 })).toMatchObject({ outcome: 'aprobada', final: 7.1, retake: null })
+    expect(c({ c1: 5, ex: 2 }).retake).toBeNull(); expect(c({ acc: 5, su: 9 })).toMatchObject({ retake: null, outcome: 'posible' })
+    expect(c({ acc: 3.5, ex: 9 })).toMatchObject({ outcome: 'reprobada', retake: { need: 11.67 } })
+  })
+  it('el supletorio mira el mínimo para aprobar, no la meta', () => {
+    const goal = (scores: Grading['scores']) => courseOf({ scores }, [], 10, 9, 7)
+    expect(goal({ acc: 5.6, ex: 8 })).toMatchObject({ outcome: 'reprobada', final: 8, retake: null })
+    expect(goal({ acc: 5, ex: 5 })).toMatchObject({ outcome: 'supletorio', retake: { need: 6.67 } }); expect(goal({ acc: 5, ex: 5, su: 9 })).toMatchObject({ outcome: 'aprobada', final: 7 })
   })
   it('un cero cuenta como nota', () => { const x = c({ c1: 0, c2: 10 }); expect(x.average).toBe(5); expect(x.outcome).toBe('imposible') })
   it('conserva la tabla libre de quien ya la usaba', () => {

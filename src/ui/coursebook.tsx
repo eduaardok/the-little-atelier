@@ -42,9 +42,9 @@ function Activities({ subject, slot }: { subject: string; slot: Slot }) {
 export function CourseBook({ subject: s }: { subject: Subject }) {
   const p = useProfile()!, scale = p.grade_scale, go = useNavigate()
   const items = useTable('grade_items').filter((i) => i.subject_id === s.id), tasks = useTable('tasks')
-  const g: Grading = s.grading ?? {}, goal = s.target_grade ?? p.pass_mark, c = courseOf(g, items, scale, goal)
+  const g: Grading = s.grading ?? {}, goal = s.target_grade ?? p.pass_mark, c = courseOf(g, items, scale, goal, p.pass_mark), r = c.retake
   const [pick, setPick] = useState<number | null>(null), [trial, setTrial] = useState<number | null>(null)
-  const put = (k: Slot | Term | 'ex' | 'acc', n: number | null) => {
+  const put = (k: Slot | Term | 'ex' | 'su' | 'acc', n: number | null) => {
     const scores = { ...g.scores }
     if (n == null) delete scores[k]; else scores[k] = n
     update('subjects', s.id, { grading: { ...g, scores } })
@@ -61,6 +61,10 @@ export function CourseBook({ subject: s }: { subject: Subject }) {
   const empty = TERMS.filter(([t]) => c.terms[t].done < 1), where = empty.length === 1 && c.terms[empty[0][0]].value == null ? `en el ${empty[0][1].toLowerCase()}` : 'en lo que falta de los cortes'
   const ifRest = c.pending ? `Si sacas ${dec(rest)} ${where}, ` : ''
   const say = c.outcome === 'vacia' ? 'Escribe tu nota final actual, y aquí verás cuánto necesitas en el examen.'
+    : c.outcome === 'supletorio' ? `Todavía puedes aprobar con ${dec(p.pass_mark)}.`
+    : r && c.outcome === 'aprobada' ? 'Aprobaste la materia. Felicidades.'
+    : r ? r.need > scale ? `Terminaste en ${dec(r.before)}. Habla con tu docente para saber qué opciones tienes.` : `Faltó para llegar a ${dec(p.pass_mark)}. Consulta con tu docente si tienes otra opción.`
+    : c.outcome === 'reprobada' && c.final! >= p.pass_mark ? `Aprobaste la materia, aunque faltó para tu meta de ${dec(goal)}.`
     : c.outcome === 'aprobada' ? s.target_grade != null ? `Llegaste a tu meta de ${dec(goal)}. Felicidades.` : 'Aprobaste la materia. Felicidades.'
     : c.outcome === 'reprobada' ? `Faltó para llegar a ${dec(goal)}. Consulta con tu docente si tienes otra opción.`
     : c.outcome === 'lograda' ? `Ya aseguraste ${s.target_grade != null ? 'tu meta' : 'aprobar'} (${dec(goal)}), pase lo que pase en lo que falta.`
@@ -79,7 +83,7 @@ export function CourseBook({ subject: s }: { subject: Subject }) {
       <div className="grow"><GradeRibbon value={c.average} scale={scale} mark={goal} label={s.name} /><p role="status">{say}</p>
         {passNeed != null && <p className="small muted course-pass">{passNeed === 0 ? 'Para aprobar ya tienes los puntos.' : passNeed > scale ? `Para aprobar (${dec(p.pass_mark)}) tampoco alcanza con el examen.` : `Para aprobar (${dec(p.pass_mark)}) basta con ${dec(passNeed)}.`}</p>}</div></div>
     <label className="acc"><span className="grow"><b>Nota final actual</b><small className="muted">Lo que llevas acumulado en el SGA entre los dos cortes, de 0 a {dec(accMax(scale))}.</small></span>
-      <Num className="input num" label="Nota final actual" max={accMax(scale)} value={acc} placeholder={c.pending || c.outcome === 'vacia' ? 'Ej. 5,6' : dec(two(c.earned - (c.exam ?? 0) * (EXAM / 100)))} onChange={(n) => put('acc', n)} /></label>
+      <Num className="input num" label="Nota final actual" max={accMax(scale)} value={acc} placeholder={c.pending || c.outcome === 'vacia' ? 'Ej. 5,6' : dec(two(c.base))} onChange={(n) => put('acc', n)} /></label>
     <p className="small muted acc-or">{acc != null ? 'Cuenta esta nota. Bórrala para calcular con los cortes.' : 'O escribe la nota de cada corte:'}</p>
     <div className="terms" data-off={acc != null || undefined}>
       {TERMS.map(([t, name, w]) => { const v = c.terms[t], detail = PARTS.some(([k]) => g.scores?.[`${t}${k}`] != null || items.some((i) => i.slot === `${t}${k}`))
@@ -102,6 +106,9 @@ export function CourseBook({ subject: s }: { subject: Subject }) {
           {!exam && <button className="btn tight" onClick={() => openTask(null, { title: `Examen final de ${s.name}`.slice(0, 120), kind: 'examen', area: 'universidad', priority: 'alta', subject_id: s.id })}>Agendar examen</button>}
           <button className="btn tight" onClick={() => go('/concentracion')}><HourglassMediumIcon size={16} />Estudiar ahora</button></div>}
       </section>
+      {/* Discreto a propósito: solo aparece cuando hace falta y no se anuncia en ningún otro lugar. */}
+      {r && (r.need <= scale || r.score != null) && <label className="retake"><span className="grow">Supletorio<small className="muted">Desde {dec(r.need)} apruebas. La nota final queda máximo en {dec(p.pass_mark)}.</small></span>
+        <Num className="input num" label="Nota del supletorio" max={scale} value={r.score} placeholder="–" onChange={(n) => put('su', n)} /></label>}
     </div>
     {c.final == null && c.outcome !== 'vacia' && <section className="what-if" aria-label="Prueba escenarios">
       <h3>¿Y si…?</h3>

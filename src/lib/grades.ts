@@ -49,7 +49,7 @@ export function termOf(term: Term, g: Grading, items: GradeItem[], scale: number
   return { value: closed ? round2(sum) : sum / done, done: closed ? 1 : done, direct: false }
 }
 
-export type Outcome = 'vacia' | 'aprobada' | 'reprobada' | 'lograda' | 'posible' | 'imposible'
+export type Outcome = 'vacia' | 'aprobada' | 'supletorio' | 'reprobada' | 'lograda' | 'posible' | 'imposible'
 export interface Course {
   terms: Record<Term, Piece>; exam: number | null
   earned: number          // puntos ya ganados de la nota final
@@ -58,19 +58,31 @@ export interface Course {
   average: number | null  // promedio de lo calificado
   max: number             // la nota final más alta que todavía se puede alcanzar
   final: number | null    // solo cuando todo está calificado
+  base: number            // puntos que traen los cortes, sin el examen
+  retake: Retake | null   // solo si con el examen dado no llegó a aprobar
   outcome: Outcome
 }
-export function courseOf(g: Grading, items: GradeItem[], scale: number, target: number): Course {
+/** El supletorio: `before` es la nota final con el examen; `need`, el mínimo para aprobar. */
+export interface Retake { before: number; need: number; score: number | null }
+export function courseOf(g: Grading, items: GradeItem[], scale: number, target: number, pass = target): Course {
   const terms = { c1: termOf('c1', g, items, scale), c2: termOf('c2', g, items, scale) }, exam = g.scores?.ex ?? null, acc = g.scores?.acc
   let earned = 0, graded = 0
   for (const [k, , weight] of TERMS) { const t = terms[k]; if (t.value != null) { earned += (weight / 100) * t.done * t.value; graded += weight * t.done } }
   // La nota final actual manda sobre los cortes: ya los trae sumados.
   if (acc != null) { earned = acc; graded = 100 - EXAM }
   const pending = TERMS[0][2] + TERMS[1][2] - graded
+  const base = earned
   if (exam != null) { earned += (EXAM / 100) * exam; graded += EXAM }
   const left = 100 - graded, max = earned + (left / 100) * scale
-  const outcome: Outcome = !graded ? 'vacia' : left < E ? (earned >= target - E ? 'aprobada' : 'reprobada') : earned >= target - E ? 'lograda' : max < target - E ? 'imposible' : 'posible'
-  return { terms, exam, earned, pending: pending < E ? 0 : pending, graded, average: graded ? round2((earned / graded) * 100) : null, max: floor2(max), final: left < E ? floor2(earned) : null, outcome }
+  // Con todo calificado y sin llegar a aprobar, el supletorio reemplaza al examen, pero la nota final no pasa del mínimo.
+  let retake: Retake | null = null
+  if (exam != null && left < E && earned < pass - E) {
+    const score = g.scores?.su ?? null
+    retake = { before: floor2(earned), need: Math.max(0, ceil2((pass - base) / (EXAM / 100))), score }
+    if (score != null) earned = Math.min(pass, base + (EXAM / 100) * score)
+  }
+  const outcome: Outcome = retake ? (earned >= pass - E ? 'aprobada' : retake.score == null && retake.need <= scale ? 'supletorio' : 'reprobada') : !graded ? 'vacia' : left < E ? (earned >= target - E ? 'aprobada' : 'reprobada') : earned >= target - E ? 'lograda' : max < target - E ? 'imposible' : 'posible'
+  return { terms, exam, base, retake, earned, pending: pending < E ? 0 : pending, graded, average: graded ? round2((earned / graded) * 100) : null, max: floor2(max), final: left < E ? floor2(earned) : null, outcome }
 }
 /** Mínimo en el examen para llegar a la meta, si en lo que falta de los cortes se saca `rest`. 0 = ya llega. */
 export const examNeeded = (c: Course, target: number, rest = 0) => Math.max(0, ceil2((target - c.earned - (c.pending / 100) * rest) / (EXAM / 100)))
@@ -82,7 +94,7 @@ export const finalWith = (c: Course, rest: number, exam: number) => floor2(c.ear
 /** Consejos que salen de sus propias notas, del más al menos importante. */
 export function advice(c: Course, g: Grading, items: GradeItem[], scale: number, target: number): string[] {
   const out: string[] = []
-  if (c.outcome === 'vacia' || c.outcome === 'aprobada' || c.outcome === 'reprobada') return out
+  if (c.outcome === 'vacia' || c.outcome === 'aprobada' || c.outcome === 'supletorio' || c.outcome === 'reprobada') return out
   if (c.outcome === 'imposible') return [`Aun con ${dec(scale)} en todo lo que falta llegarías a ${dec(c.max)}. Habla con tu docente cuanto antes para saber qué opciones tienes.`]
   if (c.outcome === 'lograda') return [`Ya tienes los puntos. Lo que falta puede subir tu nota final hasta ${dec(c.max)}.`]
   if (c.exam == null && !c.pending) {
@@ -108,7 +120,7 @@ export const modeOf = (s: Subject, items: GradeItem[]) => s.grading?.mode ?? (it
 /** Promedio y porcentaje calificado de una materia, use la forma que use. `items` son solo los suyos. */
 export function subjectGrade(s: Subject, items: GradeItem[], scale: number, pass: number): { average: number | null; graded: number; course: Course | null } {
   const target = s.target_grade ?? pass
-  if (modeOf(s, items) === 'cortes') { const c = courseOf(s.grading ?? {}, items, scale, target); return { average: c.average, graded: round2(c.graded), course: c } }
+  if (modeOf(s, items) === 'cortes') { const c = courseOf(s.grading ?? {}, items, scale, target, pass); return { average: c.average, graded: round2(c.graded), course: c } }
   const g = gradeSummary(items.filter((i) => !i.slot), scale, target)
   return { average: g.average, graded: g.graded, course: null }
 }

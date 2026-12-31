@@ -45,6 +45,7 @@ Se puede llenar con lo que se tenga a mano:
 - las **partes** de cada corte (trabajos autónomos 35%, prácticas experimentales 35% y evaluaciones 30%) o cada actividad con el peso que puso el docente.
 
 Siempre manda la nota más general que se haya escrito. El mínimo se redondea hacia arriba, para que nunca falte una centésima.
+Si con el examen no se llega a 7, aparece una línea discreta para el **supletorio**, que no se menciona en ningún otro lugar. Reemplaza a la nota del examen, y la nota final no pasa de 7.
 Las materias que no usan cortes pueden seguir con la **tabla libre**.
 
 ### Cumpleaños y fechas importantes

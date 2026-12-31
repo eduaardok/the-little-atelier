@@ -23,7 +23,7 @@ export interface Subject extends Base {
 /** Parte de un corte: `c1a` son los trabajos autónomos del primer corte. */
 export type Slot = `${'c1' | 'c2'}${'a' | 'p' | 'e'}`
 /** Notas escritas a mano. `acc` es la nota final actual: los puntos ya ganados entre los dos cortes. */
-export interface Grading { mode?: 'cortes' | 'libre'; scores?: Partial<Record<Slot | 'c1' | 'c2' | 'ex' | 'acc', number>> }
+export interface Grading { mode?: 'cortes' | 'libre'; scores?: Partial<Record<Slot | 'c1' | 'c2' | 'ex' | 'su' | 'acc', number>> }
 export interface ClassSlot extends Base { subject_id: string; weekday: number; start_time: string; end_time: string; room: string }
 export type ProjectStatus = 'idea' | 'proceso' | 'revision' | 'entregado'
 export interface Project extends Base {
