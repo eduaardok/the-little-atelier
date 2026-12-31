@@ -11,7 +11,7 @@ export const DEFAULTS: { [K in TableName]: object } = {
   tasks: { notes: '', kind: 'tarea', area: 'personal', priority: 'media', due_date: null, due_time: null, remind_minutes: null, subject_id: null, project_id: null, done: false, done_at: null },
   events: { kind: 'evento', area: 'personal', start_time: null, end_time: null, location: '', notes: '', repeat: 'no', repeat_until: null, remind_minutes: null, subject_id: null, birth_year: null },
   files: { project_id: null, kind: 'documento', path: null, thumb_path: null, url: null, mime: '', size: 0, width: null, height: null },
-  grade_items: { kind: 'trabajo', weight: 0, score: null, max_score: 10, date: null, slot: null },
+  grade_items: { kind: 'trabajo', weight: 0, score: null, max_score: 10, date: null, slot: null, group_id: null },
   habits: { icon: 'flor', days: [0, 1, 2, 3, 4, 5, 6], archived: false },
   habit_logs: {},
   activities: { title: '', subject_id: null },
